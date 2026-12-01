@@ -1,0 +1,25 @@
+\documentclass[a4paper,11pt]{report}
+
+\usepackage{amssymb, amsthm, amsmath}
+\usepackage[unicode,colorlinks=true,linkcolor=blue,urlcolor=magenta,citecolor=blue]{hyperref}
+\usepackage[project=../..]{blueprint}
+
+\input{macros/common}
+
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Ergodic Complex Plane and Cylinder Transformation on a Periodic Time Scale\\
+{\large Lean 4 Formalization Blueprint (AFTS-2026-001)}}
+\author{John M. Davis, Billy J. Jackson, and Dylan Poulsen}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\input{content}
+\end{document}

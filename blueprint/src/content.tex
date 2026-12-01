@@ -1,0 +1,117 @@
+\chapter{Hilger Complex Plane and Periodic Time Scales}
+
+\begin{definition}[Hilger complex plane and cylinder strip]
+\label{def:hilger_plane}
+\lean{ErgodicPlane.hilgerPlane, ErgodicPlane.cylinderStrip, ErgodicPlane.cylinderEquiv}
+\leanok
+For graininess $h \ge 0$, the Hilger complex plane is
+$\C_h = \{z \in \C : 1 + hz \ne 0\}$ and the cylinder strip is
+$\C^{\Omega(h)} = \{w \in \C : -\pi/h < \Im(w) \le \pi/h\}$ (all of $\C$ when $h = 0$).
+The cylinder transformation $\xi_h : \C_h \to \C^{\Omega(h)}$ is a bijection with
+inverse $\xi_h^{-1}(w) = (e^{hw} - 1)/h$ for $h > 0$.
+\end{definition}
+
+\begin{proposition}[Hilger decomposition and $h \to 0^+$ limits]
+\label{prop:hilger_limits}
+\uses{def:hilger_plane}
+\lean{ErgodicPlane.hilger_decomp, ErgodicPlane.tendsto_hilgerRe, ErgodicPlane.tendsto_hilgerIm, ErgodicPlane.tendsto_hilgerPureIm}
+\leanok
+Every $z \in \C_h$ admits the Hilger decomposition
+$z = \Re_h(z) \hilgadd_h \mathring{\iota}\,\Im_h(z)$, and as $h \to 0^+$ we recover
+$\Re_h(z) \to \Re(z)$, $\Im_h(z) \to \Im(z)$, and $\mathring{\iota}_h \omega \to i\omega$.
+\end{proposition}
+
+\begin{definition}[Periodic time scales and branch cut]
+\label{def:periodic_ts}
+\lean{ErgodicPlane.PeriodicTimeScale, ErgodicPlane.regressivePlane, ErgodicPlane.PeriodicTimeScale.muMax, ErgodicPlane.PeriodicTimeScale.branchCut}
+\leanok
+A periodic time scale satisfies $0 \in \T$ and $t \in \T \iff t + L \in \T$ for some
+period $L > 0$. The regressive complex plane is
+$\C_{\mu(\T)} = \{z \in \C : \forall t \in \T,\, 1 + \mu(t)z \ne 0\}$, and the
+principal branch cut is $B = (-\infty, -1/\mu_{\max}]$ when $\mu_{\max} > 0$
+(empty otherwise).
+\end{definition}
+
+\begin{theorem}[Polar exponential decomposition and exponential stability]
+\label{thm:exp_stability}
+\uses{def:periodic_ts}
+\lean{ErgodicPlane.deltaExp_eq_exp_ergodic, ErgodicPlane.PeriodicTimeScale.tendsto_ergodicGrowthRateOn, ErgodicPlane.PeriodicTimeScale.exponentiallyStable_iff}
+\leanok
+For every regressive constant $z \in \C_{\mu(\T)}$, the Ces\`aro time average of the
+local growth rate converges to $\gamma_{B^c}(z) = \frac{1}{L}\int_0^L \gamma_{\mu(t)}(z)\,\Delta t$,
+and $e_z(t, 0) \to 0$ as $t \to \infty$ if and only if $\gamma_{B^c}(z) < 0$.
+\end{theorem}
+
+\chapter{The Ergodic Cylinder Transformation}
+
+\begin{theorem}[Noshiro--Warschawski univalence criterion]
+\label{thm:noshiro_warschawski}
+\lean{ErgodicPlane.noshiro_warschawski}
+\leanok
+If $f$ is complex differentiable on a convex open domain $D \subseteq \C$ and
+$\Re(f'(z)) > 0$ for all $z \in D$, then $f$ is injective on $D$.
+\end{theorem}
+
+\begin{theorem}[Analyticity and univalence off the branch cut]
+\label{thm:ergodic_cyl_off}
+\uses{def:periodic_ts, thm:noshiro_warschawski}
+\lean{ErgodicPlane.PeriodicTimeScale.ergodicCylinderOff, ErgodicPlane.PeriodicTimeScale.analyticOnNhd_ergodicCylinderOff, ErgodicPlane.PeriodicTimeScale.injOn_ergodicCylinderOff}
+\leanok
+The ergodic cylinder transformation $\xibar_{B^c}(z) = \frac{1}{L}\int_0^L \xi_{\mu(t)}(z)\,\Delta t$
+is analytic and univalent on the open domain $B^c = \C \setminus B$.
+\end{theorem}
+
+\begin{lemma}[Branch-cut partition and unique saddle points]
+\label{lem:branch_partition}
+\uses{def:periodic_ts}
+\lean{ErgodicPlane.PeriodicTimeScale.puncturedCutReal_eq_leftmost_union_iUnion, ErgodicPlane.PeriodicTimeScale.existsUnique_saddlePoint_branchInterval}
+\leanok
+The punctured branch cut $B \setminus \{-1/\mu_n\}$ partitions into the leftmost ray $I_0$
+and open intervals $I_n = (-1/\mu_{n+1}, -1/\mu_n)$, each containing a unique saddle point
+$\alpha_n$ where $\gamma_B'(\alpha_n) = 0$ and $\gamma_B'' < 0$.
+\end{lemma}
+
+\begin{theorem}[Global univalence, stability boundary, and Nyquist bound]
+\label{thm:global_univalence}
+\uses{thm:ergodic_cyl_off, lem:branch_partition, thm:exp_stability}
+\lean{ErgodicPlane.PeriodicTimeScale.ergodicCylinder, ErgodicPlane.PeriodicTimeScale.injOn_ergodicCylinder, ErgodicPlane.PeriodicTimeScale.interior_stabilityRegion, ErgodicPlane.PeriodicTimeScale.frontier_stabilityRegion_inter, ErgodicPlane.PeriodicTimeScale.discretePeriodic_gammaZero_bounded, ErgodicPlane.PeriodicTimeScale.discretePeriodic_ergodicFreq_bounds}
+\leanok
+The branch-cut extension $\xibar : \C_{\mu(\T)} \to \C^\Omega$ is globally univalent,
+maps the stability boundary $\Gamma_0 = \partial\mathcal{S}(\T) \cap \C_{\mu(\T)}$
+into the imaginary axis, satisfies $\|z + 1/\mu_{\min}\| \le 1/\mu_{\min}$ on
+$\T_{\mu_1,\dots,\mu_N}$, and obeys the Nyquist frequency bound $-\pi/a < \omega(z) \le \pi/a$.
+\end{theorem}
+
+\chapter{The Box Plus Operation and Ergodic Decomposition}
+
+\begin{proposition}[Averaged pointwise $\hilgadd_{\mu(t)}$ and $\hilgneg_{\mu(t)}$]
+\label{prop:avg_circle_plus}
+\uses{def:hilger_plane, thm:ergodic_cyl_off}
+\lean{ErgodicPlane.PeriodicTimeScale.ergodicCylinder_hilgerAdd_mod, ErgodicPlane.PeriodicTimeScale.ergodicCylinder_hilgerNeg_eq}
+\leanok
+For all $z, w \in \C_{\mu(\T)}$,
+$\frac{1}{L}\int_0^L \xi_{\mu(t)}(z \hilgadd_{\mu(t)} w)\,\Delta t
+\equiv \xibar_{B^c}(z) + \xibar_{B^c}(w) \pmod{2\pi i/L}$
+(specializing to $\bmod\, 2i\Omega$ on $h\Z$, while correcting the published
+$\bmod\, 2i\Omega$ statement on nonuniform scales such as $\T_{1,4,4}$).
+For $z \in B^c$, $\frac{1}{L}\int_0^L \xi_{\mu(t)}(\hilgneg_{\mu(t)} z)\,\Delta t = -\xibar_{B^c}(z)$.
+\end{proposition}
+
+\begin{proposition}[Algebraic laws of $\boxp$, $\boxm$, and exponentials]
+\label{prop:box_plus_laws}
+\uses{thm:global_univalence}
+\lean{ErgodicPlane.PeriodicTimeScale.boxPlus, ErgodicPlane.PeriodicTimeScale.zero_boxPlus, ErgodicPlane.PeriodicTimeScale.boxPlus_assoc, ErgodicPlane.PeriodicTimeScale.boxPlus_comm, ErgodicPlane.PeriodicTimeScale.boxNeg_gammaZero, ErgodicPlane.PeriodicTimeScale.conj_deltaExp_ergodicPureIm, ErgodicPlane.PeriodicTimeScale.deltaExp_circleMinus_ergodicPureIm}
+\leanok
+Defined on the Nyquist strip $\C^\Omega$ modulo $2i\Omega$, the partial operations
+$\boxp$ and $\boxm$ satisfy all eight groupoid laws of Proposition~4.4, and on
+$\Gamma_0 \cap B^c$ bridge global box-negation and local circle-negation of $e_z(t, t_0)$.
+\end{proposition}
+
+\begin{proposition}[Rectangular ergodic decomposition]
+\label{prop:ergodic_decomp}
+\uses{prop:box_plus_laws}
+\lean{ErgodicPlane.PeriodicTimeScale.ergodicRe, ErgodicPlane.PeriodicTimeScale.ergodicIm, ErgodicPlane.PeriodicTimeScale.ergodic_decomp}
+\leanok
+For every $z \in \C_{\mu(\T)}$ whose ergodic pure imaginary projection
+$\mathring{\iota}\,\Im_{\T}(z)$ exists, $z = \Re_{\T}(z) \boxp \mathring{\iota}\,\Im_{\T}(z)$.
+\end{proposition}

@@ -1,0 +1,33 @@
+/-
+Axiom audit for `ErgodicPlane` (AFTS-2026-001).
+Run via: `lake env lean scripts/audit_axioms.lean`
+-/
+import ErgodicPlane
+
+#print axioms ErgodicPlane.cylinderEquiv
+#print axioms ErgodicPlane.hilger_decomp
+#print axioms ErgodicPlane.tendsto_hilgerRe
+#print axioms ErgodicPlane.tendsto_hilgerIm
+#print axioms ErgodicPlane.tendsto_hilgerPureIm
+#print axioms ErgodicPlane.deltaExp_eq_exp_ergodic
+#print axioms ErgodicPlane.PeriodicTimeScale.tendsto_ergodicGrowthRateOn
+#print axioms ErgodicPlane.PeriodicTimeScale.exponentiallyStable_iff
+#print axioms ErgodicPlane.noshiro_warschawski
+#print axioms ErgodicPlane.PeriodicTimeScale.analyticOnNhd_ergodicCylinderOff
+#print axioms ErgodicPlane.PeriodicTimeScale.injOn_ergodicCylinderOff
+#print axioms ErgodicPlane.PeriodicTimeScale.puncturedCutReal_eq_leftmost_union_iUnion
+#print axioms ErgodicPlane.PeriodicTimeScale.existsUnique_saddlePoint_branchInterval
+#print axioms ErgodicPlane.PeriodicTimeScale.injOn_ergodicCylinder
+#print axioms ErgodicPlane.PeriodicTimeScale.interior_stabilityRegion
+#print axioms ErgodicPlane.PeriodicTimeScale.frontier_stabilityRegion_inter
+#print axioms ErgodicPlane.PeriodicTimeScale.image_gammaC
+#print axioms ErgodicPlane.PeriodicTimeScale.discretePeriodic_gammaZero_bounded
+#print axioms ErgodicPlane.PeriodicTimeScale.ergodicPureIm_neg
+#print axioms ErgodicPlane.PeriodicTimeScale.discretePeriodic_ergodicFreq_bounds
+#print axioms ErgodicPlane.PeriodicTimeScale.ergodicCylinder_hilgerAdd_mod
+#print axioms ErgodicPlane.PeriodicTimeScale.ergodicCylinder_hilgerNeg_eq
+#print axioms ErgodicPlane.PeriodicTimeScale.boxPlus_assoc
+#print axioms ErgodicPlane.PeriodicTimeScale.boxNeg_gammaZero
+#print axioms ErgodicPlane.PeriodicTimeScale.conj_deltaExp_ergodicPureIm
+#print axioms ErgodicPlane.PeriodicTimeScale.deltaExp_circleMinus_ergodicPureIm
+#print axioms ErgodicPlane.PeriodicTimeScale.ergodic_decomp
