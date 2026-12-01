@@ -11,6 +11,10 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,17 +22,115 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - uses: leanprover/lean-action@v1
-      - name: Audit sorrys and axioms
+
+      - name: Audit sorrys, axioms, and blueprint declarations
         run: |
           if grep -rnE '\b(sorry|admit|axiom)\b' ErgodicPlane.lean ErgodicPlane/; then
             echo "Forbidden token found!" >&2
             exit 1
           fi
           lake env lean scripts/audit_axioms.lean
-      - name: Build docs and blueprint
+          python3 - <<'PY'
+          import pathlib, subprocess
+          decls = [l.strip() for l in pathlib.Path("blueprint/lean_decls").read_text().splitlines() if l.strip()]
+          code = "import ErgodicPlane\n" + "\n".join(f"#check @{d}" for d in decls) + "\n"
+          p = subprocess.run(["lake", "env", "lean", "--stdin"], input=code, text=True, capture_output=True)
+          if p.returncode != 0:
+              print(p.stdout, p.stderr)
+              raise SystemExit(1)
+          print(f"Verified all {len(decls)} blueprint declarations.")
+          PY
+
+      - name: Build interactive leanblueprint (web + PDF)
+        if: github.event_name != 'pull_request'
+        uses: xu-cheng/texlive-action@v2
+        with:
+          docker_image: ghcr.io/xu-cheng/texlive-full:20250401
+          run: |
+            apk update
+            apk add --update make py3-pip git pkgconfig graphviz graphviz-dev gcc musl-dev
+            git config --global --add safe.directory "$GITHUB_WORKSPACE"
+            git config --global --add safe.directory "$(pwd)"
+            python3 -m venv /tmp/bp-venv
+            source /tmp/bp-venv/bin/activate
+            pip install --upgrade pip requests wheel
+            pip install pygraphviz --config-settings="--global-option=build_ext" --config-settings="--global-option=-L/usr/lib/graphviz/" --config-settings="--global-option=-R/usr/lib/graphviz/"
+            pip install leanblueprint
+            leanblueprint pdf
+            leanblueprint web
+            mkdir -p _site/blueprint
+            cp -r blueprint/web/* _site/blueprint/
+            cp blueprint/print/print.pdf _site/blueprint/blueprint.pdf
+
+      - name: Fix permissions after Docker blueprint build
+        if: github.event_name != 'pull_request'
+        run: sudo chown -R runner:runner _site blueprint
+
+      - name: Build doc-gen4 API documentation
         if: github.event_name != 'pull_request'
         uses: leanprover-community/docgen-action@main
         with:
-          blueprint: true
-          lake-package-directory: docbuild
+          api-docs: true
+          blueprint: false
+          build-page: false
+          deploy: false
+          homepage: _site
+
+      - name: Write paper landing page
+        if: github.event_name != 'pull_request'
+        run: |
+          touch _site/.nojekyll
+          cat << 'EOF' > _site/index.html
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta name="color-scheme" content="light dark">
+            <title>ErgodicPlane — Lean 4 Formalization (AFTS-2026-001)</title>
+            <style>
+              :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.65; }
+              body { max-width: 48rem; margin: 3rem auto; padding: 0 1.25rem; }
+              .cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0; }
+              a.btn { padding: 0.6rem 1.1rem; border-radius: 0.5rem; border: 1px solid currentColor; text-decoration: none; font-weight: 600; }
+            </style>
+          </head>
+          <body>
+            <p><strong>Archive of Formalized Time Scales · AFTS-2026-001</strong></p>
+            <h1>Ergodic Complex Plane and Cylinder Transformation on a Periodic Time Scale</h1>
+            <p><em>John M. Davis, Billy J. Jackson, and Dylan Poulsen</em> — Electronic Journal of Differential Equations, Vol. 2026, No. 04, pp. 1–20.</p>
+            <div class="cta">
+              <a class="btn" href="blueprint/">Interactive Blueprint &amp; Dependency Graph</a>
+              <a class="btn" href="blueprint/blueprint.pdf">Blueprint PDF</a>
+              <a class="btn" href="docs/">API Documentation (doc-gen4)</a>
+              <a class="btn" href="https://github.com/drspoulsen/ergodic-plane-lean">GitHub Repository</a>
+              <a class="btn" href="https://timescales-lean.github.io/TimeScales/">AFTS Portal</a>
+            </div>
+            <p>Built on Lean 4 (<code>v4.36.0</code>) and <code>timescales-lean/TimeScales</code> with zero <code>sorry</code>s and standard axioms only.</p>
+          </body>
+          </html>
+          EOF
+
+      - name: Configure GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
