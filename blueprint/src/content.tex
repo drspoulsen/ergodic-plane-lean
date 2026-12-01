@@ -17,8 +17,8 @@ inverse $\xi_h^{-1}(w) = (e^{hw} - 1)/h$ for $h > 0$.
 \lean{ErgodicPlane.hilger_decomp, ErgodicPlane.tendsto_hilgerRe, ErgodicPlane.tendsto_hilgerIm, ErgodicPlane.tendsto_hilgerPureIm}
 \leanok
 Every $z \in \C_h$ admits the Hilger decomposition
-$z = \Re_h(z) \hilgadd_h \mathring{\iota}\,\Im_h(z)$, and as $h \to 0^+$ we recover
-$\Re_h(z) \to \Re(z)$, $\Im_h(z) \to \Im(z)$, and $\mathring{\iota}_h \omega \to i\omega$.
+$z = \Re_h(z) \hilgadd_h \icirc\,\Im_h(z)$, and as $h \to 0^+$ we recover
+$\Re_h(z) \to \Re(z)$, $\Im_h(z) \to \Im(z)$, and $\icirc_h \omega \to i\omega$.
 \end{proposition}
 
 \begin{definition}[Periodic time scales and branch cut]
@@ -113,5 +113,5 @@ $\Gamma_0 \cap B^c$ bridge global box-negation and local circle-negation of $e_z
 \lean{ErgodicPlane.PeriodicTimeScale.ergodicRe, ErgodicPlane.PeriodicTimeScale.ergodicIm, ErgodicPlane.PeriodicTimeScale.ergodic_decomp}
 \leanok
 For every $z \in \C_{\mu(\T)}$ whose ergodic pure imaginary projection
-$\mathring{\iota}\,\Im_{\T}(z)$ exists, $z = \Re_{\T}(z) \boxp \mathring{\iota}\,\Im_{\T}(z)$.
+$\icirc\,\Im_{\T}(z)$ exists, $z = \Re_{\T}(z) \boxp \icirc\,\Im_{\T}(z)$.
 \end{proposition}
