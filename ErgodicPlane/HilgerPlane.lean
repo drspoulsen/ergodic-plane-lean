@@ -35,9 +35,9 @@ This file formalizes Section 1 of John M. Davis, Billy J. Jackson, and Dylan Pou
 ## Main results
 
 * `ErgodicPlane.cylinderEquiv`: bijection `ξ_h : ℂ_h ≃ ℂ^{Ω(h)}` for `h ≥ 0`.
-* `ErgodicPlane.cylinder_hilgerAdd_eq_add_int_mul`: `ξ_h(z ⊕_h w) ≡ ξ_h(z) + ξ_h(w) (mod 2πi/h)`.
-* `ErgodicPlane.hilgerRe_eq_lim`, `ErgodicPlane.hilgerIm_eq_lim`,
-  `ErgodicPlane.hilgerPureIm_eq_lim` (**Proposition 1.2**): right-hand limit formulas as `τ ↘ h`.
+* `ErgodicPlane.cylinder_hilgerAdd_mod`: `ξ_h(z ⊕_h w) ≡ ξ_h(z) + ξ_h(w) (mod 2πi/h)`.
+* `ErgodicPlane.tendsto_hilgerRe`, `ErgodicPlane.tendsto_hilgerIm`,
+  `ErgodicPlane.tendsto_hilgerPureIm` (**Proposition 1.2**): right-hand limit formulas as `τ ↘ h`.
 * `ErgodicPlane.hilger_decomp`: `z = Re_h(z) ⊕_h ι̊ Im_h(z)` for every `z ∈ ℂ_h`.
 * `ErgodicPlane.mem_hilgerDisk_iff`, `ErgodicPlane.mem_hilgerCircle_iff`: preimage
   characterizations under `ξ_h`.

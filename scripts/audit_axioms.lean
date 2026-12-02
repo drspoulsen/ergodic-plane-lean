@@ -17,6 +17,7 @@ import ErgodicPlane
 #print axioms ErgodicPlane.PeriodicTimeScale.injOn_ergodicCylinderOff
 #print axioms ErgodicPlane.PeriodicTimeScale.puncturedCutReal_eq_leftmost_union_iUnion
 #print axioms ErgodicPlane.PeriodicTimeScale.existsUnique_saddlePoint_branchInterval
+#print axioms ErgodicPlane.PeriodicTimeScale.existsUnique_saddlePoint_leftmost
 #print axioms ErgodicPlane.PeriodicTimeScale.injOn_ergodicCylinder
 #print axioms ErgodicPlane.PeriodicTimeScale.interior_stabilityRegion
 #print axioms ErgodicPlane.PeriodicTimeScale.frontier_stabilityRegion_inter

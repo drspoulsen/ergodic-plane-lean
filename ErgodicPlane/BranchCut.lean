@@ -36,15 +36,18 @@ Propositions 3.9, 3.10, and 3.14 from John M. Davis, Billy J. Jackson, and Dylan
 
 * `ErgodicPlane.PeriodicTimeScale.deltaIntegral_comp_mu_eq`: decomposition of `∫_0^L g(μ(τ)) Δτ`
   into continuous part plus countable sum over right-scattered points in `[0, L)`.
-* `ErgodicPlane.PeriodicTimeScale.branchCut_partition_finite` and
-  `ErgodicPlane.PeriodicTimeScale.branchCut_partition_infinite` (**Lemma 3.4**).
-* `ErgodicPlane.PeriodicTimeScale.existsUnique_saddlePoint`: existence and uniqueness of the
-  saddle point `α_n ∈ I_n` (and `α_0 ∈ I_0` when `p₀ > 0`).
+* `ErgodicPlane.PeriodicTimeScale.puncturedCutReal_eq_leftmost_union_iUnion` (**Lemma 3.4**).
+* `ErgodicPlane.PeriodicTimeScale.existsUnique_saddlePoint_branchInterval` and
+  `ErgodicPlane.PeriodicTimeScale.existsUnique_saddlePoint_leftmost`: existence and uniqueness of
+  the saddle points `α_n ∈ I_n` (and `α_0 ∈ I_0` when `p₀ > 0`).
 * `ErgodicPlane.PeriodicTimeScale.injOn_ergodicCylinder` (**Theorem 3.5**): global univalence of
   `ξ̄` on `ℂ_{μ(T)}`.
 * `ErgodicPlane.PeriodicTimeScale.interior_stabilityRegion`,
   `ErgodicPlane.PeriodicTimeScale.frontier_stabilityRegion_inter`,
-  `ErgodicPlane.PeriodicTimeScale.ergodicCylinder_image_gammaC`,
+  `ErgodicPlane.PeriodicTimeScale.image_gammaZero`,
+  `ErgodicPlane.PeriodicTimeScale.image_gammaNeg`,
+  `ErgodicPlane.PeriodicTimeScale.image_gammaPos`,
+  `ErgodicPlane.PeriodicTimeScale.image_gammaC`,
   `ErgodicPlane.PeriodicTimeScale.ergodicCylinder_real_surj` (**Theorem 3.7**).
 * `ErgodicPlane.PeriodicTimeScale.discretePeriodic_gammaZero_bounded` (**Proposition 3.9**).
 * `ErgodicPlane.PeriodicTimeScale.ergodicPureIm_neg` (**Proposition 3.10**).
@@ -1263,8 +1266,9 @@ noncomputable def gammaDeriv (x : ℝ) : ℝ :=
 noncomputable def gammaDeriv2 (x : ℝ) : ℝ :=
   -(P.L⁻¹ * P.T.deltaIntegral (fun τ ↦ P.T.μ τ / (1 + P.T.μ τ * x) ^ 2) 0 P.L)
 
-/-- Helper: `τ ↦ (1 + μ(τ) x)⁻¹` is rd-continuous on `P.T` for every real regressive `x`. -/
-theorem isRdContinuous_inv_one_add_mu_mul_real {x : ℝ} (_hx : (x : ℂ) ∈ regressivePlane P.T) :
+/-- Helper: `τ ↦ (1 + μ(τ) x)⁻¹` is rd-continuous on `P.T` for every `x : ℝ`
+(since `μ(s) → 0` at every right-dense point and from the left at every left-dense point). -/
+theorem isRdContinuous_inv_one_add_mu_mul_real (x : ℝ) :
     P.T.IsRdContinuous (fun τ ↦ (1 + P.T.μ τ * x)⁻¹) := by
   refine ⟨fun t ht hσ ↦ ?_, fun t hld ↦ ?_⟩
   · have hμ0 : P.T.μ t = 0 := by unfold TimeScale.μ; linarith
@@ -1279,9 +1283,9 @@ theorem isRdContinuous_inv_one_add_mu_mul_real {x : ℝ} (_hx : (x : ℂ) ∈ re
       simpa using tendsto_const_nhds.add (hlim_mu.mul_const x)
     simpa using hlin.inv₀ one_ne_zero
 
-theorem isRdContinuous_mu_div_sq_real {x : ℝ} (hx : (x : ℂ) ∈ regressivePlane P.T) :
+theorem isRdContinuous_mu_div_sq_real {x : ℝ} (_hx : (x : ℂ) ∈ regressivePlane P.T) :
     P.T.IsRdContinuous (fun τ ↦ P.T.μ τ / (1 + P.T.μ τ * x) ^ 2) := by
-  have h1 := P.isRdContinuous_inv_one_add_mu_mul_real hx
+  have h1 := P.isRdContinuous_inv_one_add_mu_mul_real x
   have h2 := P.T.isRdContinuous_mu.mul (h1.mul h1)
   have hpt : ∀ s : ℝ, P.T.μ s * ((1 + P.T.μ s * x)⁻¹ * (1 + P.T.μ s * x)⁻¹) =
       P.T.μ s / (1 + P.T.μ s * x) ^ 2 := by
@@ -1291,9 +1295,9 @@ theorem isRdContinuous_mu_div_sq_real {x : ℝ} (hx : (x : ℂ) ∈ regressivePl
   · obtain ⟨L, hL⟩ := h2.2 t hld
     exact ⟨L, hL.congr hpt⟩
 
-theorem gammaDeriv_eq_tsum {x : ℝ} (hx : (x : ℂ) ∈ regressivePlane P.T) :
+theorem gammaDeriv_eq_tsum {x : ℝ} (_hx : (x : ℂ) ∈ regressivePlane P.T) :
     P.gammaDeriv x = P.contDensity + P.L⁻¹ * ∑' t : P.rsIco, P.T.μ t / (1 + P.T.μ t * x) := by
-  have hint := (P.isRdContinuous_inv_one_add_mu_mul_real hx).integrableOn_Ico P.zero_mem P.L_mem
+  have hint := (P.isRdContinuous_inv_one_add_mu_mul_real x).integrableOn_Ico P.zero_mem P.L_mem
   have h := P.deltaIntegral_comp_mu_eq (g := fun h ↦ (1 + h * x)⁻¹) hint
   unfold gammaDeriv contDensity
   rw [h, smul_eq_mul, zero_mul, add_zero, inv_one, mul_one, mul_add, div_eq_inv_mul]
@@ -1334,7 +1338,7 @@ theorem hasDerivAt_ergodicGrowthRateOff_real {x₀ : ℝ} (hx₀ : (x₀ : ℂ) 
         Complex.continuous_re).integrableOn_Ico P.zero_mem P.L_mem).aestronglyMeasurable)
     (((P.T.isRdContinuous_cylinder (isRdContinuous_const P.T (x₀ : ℂ))).comp_continuous
       Complex.continuous_re).integrableOn_Ico P.zero_mem P.L_mem)
-    ((P.isRdContinuous_inv_one_add_mu_mul_real hx₀).integrableOn_Ico
+    ((P.isRdContinuous_inv_one_add_mu_mul_real x₀).integrableOn_Ico
       P.zero_mem P.L_mem).aestronglyMeasurable
     (by
       filter_upwards [ae_restrict_of_ae P.T.ae_mem_deltaMeasure] with τ hτ x hx
@@ -1390,22 +1394,17 @@ theorem hasDerivAt_gammaDeriv {x₀ : ℝ} (hx₀ : (x₀ : ℂ) ∈ regressiveP
     have h1 := hball (x : ℂ) hxC τ hτ
     have heq : 1 + (P.T.μ τ : ℂ) * (x : ℂ) = ((1 + P.T.μ τ * x : ℝ) : ℂ) := by push_cast; ring
     rwa [heq, Complex.norm_real, Real.norm_eq_abs] at h1
-  have hmeas_ball : ∀ᶠ x in 𝓝 x₀, AEStronglyMeasurable (fun τ ↦ (1 + P.T.μ τ * x)⁻¹) μ := by
-    filter_upwards [Metric.ball_mem_nhds x₀ hr] with x hx
-    have hxreg : (x : ℂ) ∈ regressivePlane P.T := fun τ hτ ↦ by
-      have h1 := lt_of_lt_of_le hc (hreal_ge x hx τ hτ)
-      have heq : 1 + (P.T.μ τ : ℂ) * (x : ℂ) = ((1 + P.T.μ τ * x : ℝ) : ℂ) := by push_cast; ring
-      rw [heq]
-      exact Complex.ofReal_ne_zero.mpr (abs_pos.mp h1)
-    exact ((P.isRdContinuous_inv_one_add_mu_mul_real hxreg).integrableOn_Ico
-      P.zero_mem P.L_mem).aestronglyMeasurable
+  have hmeas_ball : ∀ᶠ x in 𝓝 x₀, AEStronglyMeasurable (fun τ ↦ (1 + P.T.μ τ * x)⁻¹) μ :=
+    Eventually.of_forall fun x ↦
+      ((P.isRdContinuous_inv_one_add_mu_mul_real x).integrableOn_Ico
+        P.zero_mem P.L_mem).aestronglyMeasurable
   have hkey := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := μ)
     (F := fun (x : ℝ) τ ↦ (1 + P.T.μ τ * x)⁻¹)
     (F' := fun (x : ℝ) τ ↦ -(P.T.μ τ / (1 + P.T.μ τ * x) ^ 2))
     (s := Metric.ball x₀ r) (x₀ := x₀) (bound := fun _ ↦ P.muMax / c ^ 2)
     (Metric.ball_mem_nhds x₀ hr)
     hmeas_ball
-    ((P.isRdContinuous_inv_one_add_mu_mul_real hx₀).integrableOn_Ico P.zero_mem P.L_mem)
+    ((P.isRdContinuous_inv_one_add_mu_mul_real x₀).integrableOn_Ico P.zero_mem P.L_mem)
     (((P.isRdContinuous_mu_div_sq_real hx₀).integrableOn_Ico
       P.zero_mem P.L_mem).neg).aestronglyMeasurable
     (by
@@ -1514,7 +1513,7 @@ theorem existsUnique_saddlePoint_branchInterval {n : ℕ} {a b : ℝ}
     refine ⟨x₁, hx₁_mem, ?_⟩
     rw [P.gammaDeriv_eq_tsum (hI_reg x₁ hx₁_mem)]
     have hsumm : Summable (fun t : P.rsIco ↦ P.T.μ t / (1 + P.T.μ t * x₁)) := by
-      have hint := (P.isRdContinuous_inv_one_add_mu_mul_real (hI_reg x₁ hx₁_mem)).integrableOn_Ico
+      have hint := (P.isRdContinuous_inv_one_add_mu_mul_real x₁).integrableOn_Ico
         P.zero_mem P.L_mem
       refine (P.summable_mu_smul_of_integrableOn (g := fun h ↦ (1 + h * x₁)⁻¹) hint).congr ?_
       intro t; rw [smul_eq_mul, div_eq_mul_inv]
@@ -1630,7 +1629,7 @@ theorem existsUnique_saddlePoint_branchInterval {n : ℕ} {a b : ℝ}
     refine ⟨x₂, hx₂_mem, ?_⟩
     rw [P.gammaDeriv_eq_tsum (hI_reg x₂ hx₂_mem)]
     have hsumm : Summable (fun t : P.rsIco ↦ P.T.μ t / (1 + P.T.μ t * x₂)) := by
-      have hint := (P.isRdContinuous_inv_one_add_mu_mul_real (hI_reg x₂ hx₂_mem)).integrableOn_Ico
+      have hint := (P.isRdContinuous_inv_one_add_mu_mul_real x₂).integrableOn_Ico
         P.zero_mem P.L_mem
       refine (P.summable_mu_smul_of_integrableOn (g := fun h ↦ (1 + h * x₂)⁻¹) hint).congr ?_
       intro t; rw [smul_eq_mul, div_eq_mul_inv]
@@ -1744,11 +1743,149 @@ theorem existsUnique_saddlePoint_branchInterval {n : ℕ} {a b : ℝ}
   refine ⟨α, ⟨hsub_I hα_Icc, hα_eq⟩, fun y ⟨hy, hy_eq⟩ ↦ ?_⟩
   exact hanti.injOn hy (hsub_I hα_Icc) (hy_eq.trans hα_eq.symm)
 
+/-- **Theorem 3.5 (Saddle point on `I₀` when `p₀ > 0`)**: when `P.contDensity > 0` and
+`M = P.distinctGraininesses` is finite and nonempty, there is a unique saddle point
+`α₀ ∈ I₀ = (-∞, -1/μ_*)` with `γ_B'(α₀) = 0`. -/
+theorem existsUnique_saddlePoint_leftmost (hp0 : 0 < P.contDensity)
+    (hfin : P.distinctGraininesses.Finite) (hne : P.distinctGraininesses.Nonempty) :
+    ∃! α ∈ P.leftmostInterval, P.gammaDeriv α = 0 := by
+  let μmin : ℝ := sInf P.distinctGraininesses
+  have hmin_mem : μmin ∈ P.distinctGraininesses := by
+    have hfin_ne : hfin.toFinset.Nonempty := by
+      obtain ⟨h, hh⟩ := hne
+      exact ⟨h, hfin.mem_toFinset.mpr hh⟩
+    have hleast : IsLeast P.distinctGraininesses (hfin.toFinset.min' hfin_ne) :=
+      ⟨hfin.mem_toFinset.mp (Finset.min'_mem _ hfin_ne),
+        fun y hy ↦ Finset.min'_le _ y (hfin.mem_toFinset.mpr hy)⟩
+    simpa only [μmin, hleast.csInf_eq] using hleast.1
+  have hmin_le : ∀ h ∈ P.distinctGraininesses, μmin ≤ h :=
+    fun h hh ↦ csInf_le ⟨0, fun _ hm ↦ hm.1.le⟩ hh
+  have hmin_pos : 0 < μmin := hmin_mem.1
+  have hsc : P.HasScattered := by
+    obtain ⟨_, t, htT, hmu⟩ := hmin_mem
+    exact ⟨t, htT, hmu.symm ▸ hmin_pos⟩
+  have hI0_eq : P.leftmostInterval = Iio (-(μmin⁻¹)) := by
+    simp only [leftmostInterval, hfin, hne, and_self, ↓reduceIte]
+    rfl
+  have hI0_reg : ∀ x ∈ P.leftmostInterval, (x : ℂ) ∈ regressivePlane P.T := fun x hx ↦ by
+    have hmem : x ∈ P.puncturedCutReal :=
+      P.puncturedCutReal_eq_leftmost_union_iUnion.symm ▸ Or.inl hx
+    exact hmem.2
+  have hI0_all_neg : ∀ x ∈ P.leftmostInterval, ∀ t : P.rsIco, 1 + P.T.μ t * x < 0 := by
+    intro x hx t
+    rw [hI0_eq] at hx
+    have htM : P.T.μ t ∈ P.distinctGraininesses := ⟨t.2.2.2, t.1, t.2.1, rfl⟩
+    have hle : -(P.T.μ t)⁻¹ ≥ -(μmin⁻¹) :=
+      neg_le_neg ((inv_le_inv₀ t.2.2.2 hmin_pos).mpr (hmin_le _ htM))
+    have hlt : x < -(P.T.μ t)⁻¹ := lt_of_lt_of_le hx hle
+    have hmul := mul_lt_mul_of_pos_left hlt t.2.2.2
+    rw [mul_neg, mul_inv_cancel₀ t.2.2.2.ne'] at hmul
+    linarith
+  have hanti : StrictAntiOn P.gammaDeriv P.leftmostInterval :=
+    P.strictAntiOn_gammaDeriv hsc (hI0_eq ▸ convex_Iio _) hI0_reg
+  -- Point `x₁ ∈ I₀` with `γ_B'(x₁) > 0` (far to the left, where the sum is `≥ -p₀ / 2`).
+  have hpos_ex : ∃ x₁ ∈ P.leftmostInterval, 0 < P.gammaDeriv x₁ := by
+    let D : ℝ := 2 / P.contDensity
+    have hD : 0 < D := div_pos two_pos hp0
+    let x₁ : ℝ := -((D + 1) / μmin)
+    have hx₁_mem : x₁ ∈ P.leftmostInterval := by
+      rw [hI0_eq, mem_Iio]
+      dsimp only [x₁]
+      rw [neg_lt_neg_iff, inv_eq_one_div]
+      exact div_lt_div_of_pos_right (by linarith) hmin_pos
+    refine ⟨x₁, hx₁_mem, ?_⟩
+    rw [P.gammaDeriv_eq_tsum (hI0_reg x₁ hx₁_mem)]
+    have hsumm : Summable (fun t : P.rsIco ↦ P.T.μ t / (1 + P.T.μ t * x₁)) := by
+      have hint := (P.isRdContinuous_inv_one_add_mu_mul_real x₁).integrableOn_Ico P.zero_mem P.L_mem
+      exact (P.summable_mu_smul_of_integrableOn (g := fun h ↦ (1 + h * x₁)⁻¹) hint).congr
+        fun t ↦ by rw [smul_eq_mul, div_eq_mul_inv]
+    have hterm_ge : ∀ t : P.rsIco,
+        -(P.T.μ t / D) ≤ P.T.μ t / (1 + P.T.μ t * x₁) := by
+      intro t
+      have htM : P.T.μ t ∈ P.distinctGraininesses := ⟨t.2.2.2, t.1, t.2.1, rfl⟩
+      have hneg_t : 1 + P.T.μ t * x₁ < 0 := hI0_all_neg x₁ hx₁_mem t
+      have hden_ge : D ≤ -(1 + P.T.μ t * x₁) := by
+        have h1 : μmin * ((D + 1) / μmin) = D + 1 := mul_div_cancel₀ _ hmin_pos.ne'
+        have h2 : μmin * ((D + 1) / μmin) ≤ P.T.μ t * ((D + 1) / μmin) :=
+          mul_le_mul_of_nonneg_right (hmin_le _ htM) (by positivity)
+        have h3 : P.T.μ t * x₁ = -(P.T.μ t * ((D + 1) / μmin)) := by dsimp only [x₁]; ring
+        linarith
+      have hdiv : P.T.μ t / (-(1 + P.T.μ t * x₁)) ≤ P.T.μ t / D :=
+        div_le_div_of_nonneg_left t.2.2.2.le hD hden_ge
+      rw [div_neg] at hdiv
+      linarith
+    have htsum_ge : -(P.L / D) ≤ ∑' t : P.rsIco, P.T.μ t / (1 + P.T.μ t * x₁) := by
+      have hlb_summ : Summable (fun t : P.rsIco ↦ -(P.T.μ t / D)) :=
+        (P.summable_mu_rsIco.div_const D).neg
+      have h1 := hlb_summ.tsum_le_tsum hterm_ge hsumm
+      rw [tsum_neg, tsum_div_const] at h1
+      have h2 : (∑' t : P.rsIco, P.T.μ t) / D ≤ P.L / D :=
+        div_le_div_of_nonneg_right P.tsum_mu_rsIco_le hD.le
+      linarith
+    have hmul := mul_le_mul_of_nonneg_left htsum_ge (inv_nonneg.mpr P.hL.le)
+    have hsimp : P.L⁻¹ * -(P.L / D) = -(P.contDensity / 2) := by
+      dsimp only [D]
+      field_simp [P.hL.ne', hp0.ne']
+    linarith
+  -- Point `x₂ ∈ I₀` with `γ_B'(x₂) < 0` (close to `-1/μ_*`, dominated by the `μ_*` term).
+  have hneg_ex : ∃ x₂ ∈ P.leftmostInterval, P.gammaDeriv x₂ < 0 := by
+    obtain ⟨_, t₀, ht₀T, ht₀mu⟩ := hmin_mem
+    obtain ⟨r₀, hr₀Ico, hr₀T, hr₀mu⟩ := P.exists_mem_Ico_mu_eq ht₀T
+    have hr₀mu' : P.T.μ r₀ = μmin := hr₀mu.trans ht₀mu
+    let u₀ : P.rsIco := ⟨r₀, hr₀T, hr₀Ico, hr₀mu'.symm ▸ hmin_pos⟩
+    let η : ℝ := 1 / (2 * P.L * (P.contDensity + 1))
+    have hη : 0 < η := by positivity [P.hL, hp0]
+    let x₂ : ℝ := -(μmin⁻¹) - η
+    have hx₂_mem : x₂ ∈ P.leftmostInterval := by
+      rw [hI0_eq, mem_Iio]; dsimp only [x₂]; linarith
+    refine ⟨x₂, hx₂_mem, ?_⟩
+    rw [P.gammaDeriv_eq_tsum (hI0_reg x₂ hx₂_mem)]
+    have hsumm : Summable (fun t : P.rsIco ↦ P.T.μ t / (1 + P.T.μ t * x₂)) := by
+      have hint := (P.isRdContinuous_inv_one_add_mu_mul_real x₂).integrableOn_Ico P.zero_mem P.L_mem
+      exact (P.summable_mu_smul_of_integrableOn (g := fun h ↦ (1 + h * x₂)⁻¹) hint).congr
+        fun t ↦ by rw [smul_eq_mul, div_eq_mul_inv]
+    have hle_u₀ : ∑' t : P.rsIco, P.T.μ t / (1 + P.T.μ t * x₂) ≤
+        μmin / (1 + μmin * x₂) := by
+      have hneg := hsumm.neg.le_tsum u₀ fun t _ ↦
+        neg_nonneg.mpr (div_nonpos_of_nonneg_of_nonpos t.2.2.2.le (hI0_all_neg x₂ hx₂_mem t).le)
+      rw [tsum_neg] at hneg
+      have hu₀ : P.T.μ u₀ = μmin := hr₀mu'
+      rw [hu₀] at hneg
+      linarith
+    have hval : P.L⁻¹ * (μmin / (1 + μmin * x₂)) = -(2 * (P.contDensity + 1)) := by
+      have hden : 1 + μmin * x₂ = -(μmin * η) := by
+        dsimp only [x₂]; field_simp [hmin_pos.ne']; ring
+      rw [hden]
+      dsimp only [η]
+      field_simp [P.hL.ne', hmin_pos.ne', (by linarith : P.contDensity + 1 ≠ 0)]
+    have hmul := mul_le_mul_of_nonneg_left hle_u₀ (inv_nonneg.mpr P.hL.le)
+    linarith
+  obtain ⟨x₁, hx₁, hpos₁⟩ := hpos_ex
+  obtain ⟨x₂, hx₂, hneg₂⟩ := hneg_ex
+  have hx₁₂ : x₁ < x₂ := by
+    by_contra hge
+    rcases eq_or_lt_of_le (not_lt.mp hge) with rfl | hlt
+    · linarith
+    · linarith [hanti hx₂ hx₁ hlt]
+  have hsub_I0 : Icc x₁ x₂ ⊆ P.leftmostInterval := by
+    rw [hI0_eq] at hx₁ hx₂ ⊢
+    exact fun x hx ↦ lt_of_le_of_lt hx.2 hx₂
+  have hcont : ContinuousOn P.gammaDeriv (Icc x₁ x₂) :=
+    fun x hx ↦ (P.hasDerivAt_gammaDeriv (hI0_reg x (hsub_I0 hx))).continuousAt.continuousWithinAt
+  have hmem0 : (0 : ℝ) ∈ Icc (P.gammaDeriv x₂) (P.gammaDeriv x₁) := ⟨hneg₂.le, hpos₁.le⟩
+  obtain ⟨α, hα_Icc, hα_eq⟩ := intermediate_value_Icc' hx₁₂.le hcont hmem0
+  refine ⟨α, ⟨hsub_I0 hα_Icc, hα_eq⟩, fun y ⟨hy, hy_eq⟩ ↦ ?_⟩
+  exact hanti.injOn hy (hsub_I0 hα_Icc) (hy_eq.trans hα_eq.symm)
+
 /-! ### Theorem 3.5: Global Ergodic Cylinder Transformation `ξ̄` and Global Univalence -/
 
-/-- The branch-cut extension `ξ̄_B` on `B \ {-1/μ_n}` (eqs. (3.4)–(3.5)).
-Note: follows eqs. (3.4)–(3.5) directly (`-i ω_n` on `(-1/μ_{n+1}, α_n]` and `+i ω_n` on
-`(α_n, -1/μ_n)`). -/
+/-- The branch-cut extension `ξ̄_B` on `B \ {-1/μ_n}` matching eqs. (3.4)–(3.5) of Davis, Jackson,
+and Poulsen (EJDE 2026) verbatim:
+- On `I₀` with `p₀ = 0`: `+i ω₀` throughout;
+- On `I₀` with `p₀ > 0`: `+i ω₀` on `(-∞, α₀]` (`γ_B' ≥ 0`) and `-i ω₀` on `(α₀, -1/μ_N)`
+  (`γ_B' < 0`);
+- On each interior `I_n`: `-i ω_n` on `(-1/μ_{n+1}, α_n]` (`γ_B' ≥ 0`) and `+i ω_n` on
+  `(α_n, -1/μ_n)` (`γ_B' < 0`). -/
 noncomputable def ergodicCylinderOnCut (x : ℝ) : ℂ :=
   open scoped Classical in
   if ∀ t : P.rsIco, 1 + P.T.μ t * x < 0 then
@@ -2110,8 +2247,8 @@ theorem injOn_ergodicCylinder : Set.InjOn P.ergodicCylinder (regressivePlane P.T
           obtain ⟨t₀, ht₀T, ht₀Ico, ht₀mu⟩ := P.exists_mu_eq_muMax hsc
           let u₀ : P.rsIco := ⟨t₀, ht₀T, ht₀Ico, ht₀mu.symm ▸ hmax⟩
           have hsumm : Summable (fun t : P.rsIco ↦ P.T.μ t / (1 + P.T.μ t * a)) := by
-            have hint := (P.isRdContinuous_inv_one_add_mu_mul_real
-              (hIcc_reg a (left_mem_Icc.mpr hab.le))).integrableOn_Ico P.zero_mem P.L_mem
+            have hint := (P.isRdContinuous_inv_one_add_mu_mul_real a).integrableOn_Ico
+              P.zero_mem P.L_mem
             exact (P.summable_mu_smul_of_integrableOn (g := fun h ↦ (1 + h * a)⁻¹) hint).congr
               fun t ↦ by rw [smul_eq_mul, div_eq_mul_inv]
           have hle : ∑' t : P.rsIco, P.T.μ t / (1 + P.T.μ t * a) ≤

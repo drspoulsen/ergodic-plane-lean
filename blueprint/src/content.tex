@@ -64,11 +64,12 @@ is analytic and univalent on the open domain $B^c = \C \setminus B$.
 \begin{lemma}[Branch-cut partition and unique saddle points]
 \label{lem:branch_partition}
 \uses{def:periodic_ts}
-\lean{ErgodicPlane.PeriodicTimeScale.puncturedCutReal_eq_leftmost_union_iUnion, ErgodicPlane.PeriodicTimeScale.existsUnique_saddlePoint_branchInterval}
+\lean{ErgodicPlane.PeriodicTimeScale.puncturedCutReal_eq_leftmost_union_iUnion, ErgodicPlane.PeriodicTimeScale.existsUnique_saddlePoint_branchInterval, ErgodicPlane.PeriodicTimeScale.existsUnique_saddlePoint_leftmost}
 \leanok
 The punctured branch cut $B \setminus \{-1/\mu_n\}$ partitions into the leftmost ray $I_0$
 and open intervals $I_n = (-1/\mu_{n+1}, -1/\mu_n)$, each containing a unique saddle point
-$\alpha_n$ where $\gamma_B'(\alpha_n) = 0$ and $\gamma_B'' < 0$.
+$\alpha_n$ (and $\alpha_0 \in I_0$ when $p_0 > 0$ and $M$ is finite nonempty) where
+$\gamma_B'(\alpha_n) = 0$ and $\gamma_B'' < 0$.
 \end{lemma}
 
 \begin{theorem}[Global univalence, stability boundary, and Nyquist bound]

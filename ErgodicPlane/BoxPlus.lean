@@ -27,7 +27,7 @@ This file formalizes Section 4 of John M. Davis, Billy J. Jackson, and Dylan Pou
 
 ## Main results
 
-* `ErgodicPlane.PeriodicTimeScale.ergodicFreq_mem_strip`: every `z ∈ ℂ_{μ(T)}` maps into `ℂ^Ω`.
+* `ErgodicPlane.PeriodicTimeScale.ergodicCylinder_mem_strip`: every `z ∈ ℂ_{μ(T)}` maps into `ℂ^Ω`.
 * `ErgodicPlane.PeriodicTimeScale.ergodicCylinder_hilgerAdd_mod`,
   `ErgodicPlane.PeriodicTimeScale.ergodicCylinder_hilgerNeg_eq` (**Proposition 4.2**):
   exact congruence `(1/L) ∫_0^L ξ_{μ(t)}(z ⊕_{μ(t)} w) Δt ≡ ξ̄_{B^c}(z) + ξ̄_{B^c}(w) (mod 2πi/L)`
@@ -654,23 +654,21 @@ theorem boxNeg_boxPlus {z w s nz nw : ℂ} (hs : P.boxPlus z w = some s)
   unfold boxPlus
   rw [hs_eq, hnz_eq, hnw_eq, stripNeg_stripAdd P.nyquistFreq_pos]
 
-/-- **Proposition 4.4(8)**: For `z ∈ Γ₀ \ ℝ`, `⊟_T z` exists and equals `conj z`.
-In particular, if `z = ⊙ı ω` with `z ∉ ℝ`, then `⊟_T (⊙ı ω) = ⊙ı (-ω) = conj (⊙ı ω)`. -/
-theorem boxNeg_gammaZero {z : ℂ} (hz : z ∈ P.gammaZero) (him : z.im ≠ 0) :
+/-- **Proposition 4.4(8)**: For `z ∈ Γ₀ ∩ B^c` (i.e. `z ∈ (Γ₀ \ ℝ) ∪ {0}`), `⊟_T z` exists and
+equals `conj z`. In particular, if `z = ⊙ı ω` with `z ∉ ℝ`, then `⊟_T (⊙ı ω) = ⊙ı (-ω) = conj (⊙ı ω)`. -/
+theorem boxNeg_gammaZero {z : ℂ} (hz : z ∈ P.gammaZero) (hBc : z ∈ P.branchCutCompl) :
     P.boxNeg z = some (starRingEnd ℂ z) := by
-  have hzBc : z ∈ P.branchCutCompl := by
-    intro hB; unfold branchCut at hB; split_ifs at hB with hmax
-    · exact him hB.1
-    · exact hB
   have hczBc : starRingEnd ℂ z ∈ P.branchCutCompl := by
     intro hB; unfold branchCut at hB; split_ifs at hB with hmax
-    · exact him (by simpa using hB.1)
+    · exact hBc (by
+        simp only [branchCut, hmax, ↓reduceIte]
+        exact ⟨by simpa using hB.1, by simpa using hB.2⟩)
     · exact hB
   have hcz_reg : starRingEnd ℂ z ∈ regressivePlane P.T :=
     P.branchCutCompl_subset_regressivePlane hczBc
   have hcz_cyl : P.ergodicCylinder (starRingEnd ℂ z) = -P.ergodicCylinder z := by
-    rw [P.ergodicCylinder_eq_of_mem_branchCutCompl hczBc, P.ergodicCylinderOff_conj hzBc,
-      P.ergodicCylinder_eq_of_mem_branchCutCompl hzBc]
+    rw [P.ergodicCylinder_eq_of_mem_branchCutCompl hczBc, P.ergodicCylinderOff_conj hBc,
+      P.ergodicCylinder_eq_of_mem_branchCutCompl hBc]
     have hre : (P.ergodicCylinderOff z).re = 0 := by
       rw [P.ergodicCylinderOff_re, ← P.ergodicGrowthRate_eq_off]
       exact hz.2
@@ -687,7 +685,11 @@ theorem boxNeg_gammaZero {z : ℂ} (hz : z ∈ P.gammaZero) (him : z.im ≠ 0) :
 theorem boxNeg_ergodicPureIm {ω : ℝ} {z : ℂ} (hz : P.ergodicPureIm ω = some z) (him : z.im ≠ 0) :
     P.boxNeg z = P.ergodicPureIm (-ω) := by
   obtain ⟨hz0, _⟩ := P.ergodicPureIm_eq_some_iff.mp hz
-  rw [P.boxNeg_gammaZero hz0 him, P.ergodicPureIm_neg hz him]
+  have hBc : z ∈ P.branchCutCompl := by
+    intro hB; unfold branchCut at hB; split_ifs at hB with hmax
+    · exact him hB.1
+    · exact hB
+  rw [P.boxNeg_gammaZero hz0 hBc, P.ergodicPureIm_neg hz him]
 
 /-! ### Propositions 4.5 & 4.6: Time-scale exponentials under `⊟_T` and `⊖_{μ(t)}` -/
 
@@ -724,30 +726,9 @@ theorem conj_deltaExp_ergodicPureIm {z nz : ℂ} (hz : z ∈ P.gammaZero)
     (hBc : z ∈ P.branchCutCompl) (hnz : P.boxNeg z = some nz)
     {t₀ t : ℝ} (ht₀ : t₀ ∈ P.T) (ht : t ∈ P.T) :
     starRingEnd ℂ (P.T.deltaExp (fun _ ↦ z) t t₀) = P.T.deltaExp (fun _ ↦ nz) t t₀ := by
-  have hnz_eq : nz = starRingEnd ℂ z := by
-    by_cases him : z.im ≠ 0
-    · have h1 := P.boxNeg_gammaZero hz him
-      rw [hnz] at h1
-      exact Option.some.inj h1
-    · push Not at him
-      have hz0 : z = 0 := by
-        have hzR : (z.re : ℂ) = z := Complex.ext (by simp) (by simp [him])
-        have h0Bc : ((0 : ℝ) : ℂ) ∈ P.branchCutCompl := by
-          intro hB; unfold branchCut at hB; split_ifs at hB with hmax
-          · have hle : (0 : ℝ) ≤ -(P.muMax)⁻¹ := by simpa using hB.2
-            linarith [inv_pos.mpr hmax]
-          · exact hB
-        have hre0 : P.ergodicGrowthRateOff (z.re : ℂ) = P.ergodicGrowthRateOff ((0 : ℝ) : ℂ) := by
-          rw [hzR, ← P.ergodicGrowthRate_eq_off, hz.2, Complex.ofReal_zero,
-            ← P.ergodicCylinderOff_re, P.ergodicCylinderOff_zero, Complex.zero_re]
-        have hx0 : z.re = 0 :=
-          P.strictMonoOn_ergodicGrowthRateOff_real.injOn (hzR.symm ▸ hBc) h0Bc hre0
-        exact Complex.ext hx0 him
-      subst hz0
-      have h1 : P.boxNeg 0 = some 0 := P.boxSub_self 0
-      rw [hnz] at h1
-      simpa using Option.some.inj h1
-  rw [hnz_eq]
+  have h1 := P.boxNeg_gammaZero hz hBc
+  rw [hnz] at h1
+  rw [Option.some.inj h1]
   exact P.conj_deltaExp_of_mem_branchCutCompl hBc ht₀ ht
 
 /-- **Proposition 4.6**: For `z = ⊙ı ω ∈ Γ₀ ∩ B^c` with `⊟_T z = nz` and all `t, t₀ ∈ T`,
