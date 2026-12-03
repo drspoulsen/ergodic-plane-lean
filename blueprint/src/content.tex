@@ -20,6 +20,13 @@ Every $z \in \C_h$ admits the Hilger decomposition
 $z = \Re_h(z) \hilgadd_h \icirc\,\Im_h(z)$, and as $h \to 0^+$ we recover
 $\Re_h(z) \to \Re(z)$, $\Im_h(z) \to \Im(z)$, and $\icirc_h \omega \to i\omega$.
 \end{proposition}
+\begin{proof}
+\leanok
+\uses{def:hilger_plane}
+Applying $\xi_h^{-1}$ to the real and imaginary parts of $\xi_h(z)$ yields the Hilger
+decomposition, and first-order asymptotics of $\log(1 + hz)/h$ and $(e^{hw} - 1)/h$ as
+$h \to 0^+$ give all three classical limits.
+\end{proof}
 
 \begin{definition}[Periodic time scales and branch cut]
 \label{def:periodic_ts}
@@ -41,6 +48,13 @@ For every regressive constant $z \in \C_{\mu(\T)}$, the Ces\`aro time average of
 local growth rate converges to $\gamma_{B^c}(z) = \frac{1}{L}\int_0^L \gamma_{\mu(t)}(z)\,\Delta t$,
 and $e_z(t, 0) \to 0$ as $t \to \infty$ if and only if $\gamma_{B^c}(z) < 0$.
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{def:periodic_ts}
+Decomposing $t = mL + \tilde{t}$ with $\tilde{t} \in [0, L) \cap \T$ splits the cylinder integral
+into $m$ identical period blocks plus a bounded remainder, giving the Ces\`aro limit and the
+equivalence between exponential stability and $\gamma_{B^c}(z) < 0$.
+\end{proof}
 
 \chapter{The Ergodic Cylinder Transformation}
 
@@ -51,6 +65,12 @@ and $e_z(t, 0) \to 0$ as $t \to \infty$ if and only if $\gamma_{B^c}(z) < 0$.
 If $f$ is complex differentiable on a convex open domain $D \subseteq \C$ and
 $\Re(f'(z)) > 0$ for all $z \in D$, then $f$ is injective on $D$.
 \end{theorem}
+\begin{proof}
+\leanok
+Integrating $f'$ along the line segment $[z_1, z_2] \subset D$ for $z_1 \ne z_2$ gives
+$\Re\bigl((f(z_2) - f(z_1)) / (z_2 - z_1)\bigr) = \int_0^1 \Re\bigl(f'((1-t)z_1 + t z_2)\bigr)\,dt > 0$,
+so $f(z_1) \ne f(z_2)$.
+\end{proof}
 
 \begin{theorem}[Analyticity and univalence off the branch cut]
 \label{thm:ergodic_cyl_off}
@@ -60,6 +80,15 @@ $\Re(f'(z)) > 0$ for all $z \in D$, then $f$ is injective on $D$.
 The ergodic cylinder transformation $\xibar_{B^c}(z) = \frac{1}{L}\int_0^L \xi_{\mu(t)}(z)\,\Delta t$
 is analytic and univalent on the open domain $B^c = \C \setminus B$.
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{def:periodic_ts, thm:noshiro_warschawski}
+Differentiating under the $\Delta$-integral shows $\xibar_{B^c}$ is holomorphic on $B^c$ with
+derivative $\xibar_{B^c}'(z) = \frac{1}{L}\int_0^L (1 + \mu(t)z)^{-1}\,\Delta t$. Strict
+positivity of $\Im(\xibar_{B^c})$ on the upper half-plane, conjugate symmetry, and
+Theorem~\ref{thm:noshiro_warschawski} on the right half-plane $\{ \Re(z) > -1/\mu_{\max} \}$
+yield global injectivity on $B^c$.
+\end{proof}
 
 \begin{lemma}[Branch-cut partition and unique saddle points]
 \label{lem:branch_partition}
@@ -71,6 +100,14 @@ and open intervals $I_n = (-1/\mu_{n+1}, -1/\mu_n)$, each containing a unique sa
 $\alpha_n$ (and $\alpha_0 \in I_0$ when $p_0 > 0$ and $M$ is finite nonempty) where
 $\gamma_B'(\alpha_n) = 0$ and $\gamma_B'' < 0$.
 \end{lemma}
+\begin{proof}
+\leanok
+\uses{def:periodic_ts}
+Strict concavity $\gamma_B''(x) < 0$ on each interval $I_n$ together with the pole blow-ups
+$\gamma_B'(x) \to \pm\infty$ at the endpoints yields existence and uniqueness of $\alpha_n$ by
+the intermediate value theorem; the same argument on $I_0$ with $\gamma_B'(x) \to p_0 > 0$ as
+$x \to -\infty$ gives $\alpha_0$.
+\end{proof}
 
 \begin{theorem}[Global univalence, stability boundary, and Nyquist bound]
 \label{thm:global_univalence}
@@ -82,6 +119,14 @@ maps the stability boundary $\Gamma_0 = \partial\mathcal{S}(\T) \cap \C_{\mu(\T)
 into the imaginary axis, satisfies $\|z + 1/\mu_{\min}\| \le 1/\mu_{\min}$ on
 $\T_{\mu_1,\dots,\mu_N}$, and obeys the Nyquist frequency bound $-\pi/a < \omega(z) \le \pi/a$.
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:ergodic_cyl_off, lem:branch_partition, thm:exp_stability}
+Splitting each branch interval $I_n$ at $\alpha_n$ assigns opposite imaginary signs on the two
+strictly monotone halves, keeping the branch-cut image disjoint from $\xibar(B^c)$ and proving
+global injectivity. Harmonicity of $\gamma$ identifies $\Gamma_0$ with the zero level set, and
+comparing against the minimum graininess $\mu_{\min}$ gives the disk and Nyquist bounds.
+\end{proof}
 
 \chapter{The Box Plus Operation and Ergodic Decomposition}
 
@@ -97,6 +142,14 @@ $\frac{1}{L}\int_0^L \xi_{\mu(t)}(z \hilgadd_{\mu(t)} w)\,\Delta t
 $\bmod\, 2i\Omega$ statement on nonuniform scales such as $\T_{1,4,4}$).
 For $z \in B^c$, $\frac{1}{L}\int_0^L \xi_{\mu(t)}(\hilgneg_{\mu(t)} z)\,\Delta t = -\xibar_{B^c}(z)$.
 \end{proposition}
+\begin{proof}
+\leanok
+\uses{def:hilger_plane, thm:ergodic_cyl_off}
+At each right-scattered point, $\xi_{\mu(t)}(z \hilgadd_{\mu(t)} w)$ differs from
+$\xi_{\mu(t)}(z) + \xi_{\mu(t)}(w)$ by an integer multiple of $2\pi i / \mu(t)$, so integrating
+against $\mu(t)/L$ over one period leaves an integer multiple of $2\pi i/L$; for $z \in B^c$,
+$\xi_{\mu(t)}(\hilgneg_{\mu(t)} z) = -\xi_{\mu(t)}(z)$ holds without branch wrapping.
+\end{proof}
 
 \begin{proposition}[Algebraic laws of $\boxp$, $\boxm$, and exponentials]
 \label{prop:box_plus_laws}
@@ -107,6 +160,13 @@ Defined on the Nyquist strip $\C^\Omega$ modulo $2i\Omega$, the partial operatio
 $\boxp$ and $\boxm$ satisfy all eight groupoid laws of Proposition~4.4, and on
 $\Gamma_0 \cap B^c$ bridge global box-negation and local circle-negation of $e_z(t, t_0)$.
 \end{proposition}
+\begin{proof}
+\leanok
+\uses{thm:global_univalence}
+Transporting addition and negation modulo $2i\Omega$ back across the univalent bijection $\xibar$
+yields all groupoid laws; on $\Gamma_0 \cap B^c$, conjugate symmetry gives
+$\boxm z = \overline{z}$ and bridges $e_{\boxm z}$ with $\overline{e_z}$ and $e_{\hilgneg z}$.
+\end{proof}
 
 \begin{proposition}[Rectangular ergodic decomposition]
 \label{prop:ergodic_decomp}
@@ -116,3 +176,9 @@ $\Gamma_0 \cap B^c$ bridge global box-negation and local circle-negation of $e_z
 For every $z \in \C_{\mu(\T)}$ whose ergodic pure imaginary projection
 $\icirc\,\Im_{\T}(z)$ exists, $z = \Re_{\T}(z) \boxp \icirc\,\Im_{\T}(z)$.
 \end{proposition}
+\begin{proof}
+\leanok
+\uses{prop:box_plus_laws}
+Since $\xibar(\Re_{\T}(z)) = \Re(\xibar(z))$ and $\xibar(\icirc\,\Im_{\T}(z)) = i\,\Im(\xibar(z))$,
+their sum modulo $2i\Omega$ equals $\xibar(z)$, and applying $\xibar^{-1}$ gives the decomposition.
+\end{proof}
