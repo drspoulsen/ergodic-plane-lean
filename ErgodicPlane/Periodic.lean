@@ -507,12 +507,12 @@ end PeriodicTimeScale
 /-- The finite-horizon ergodic growth rate
 `γ_{B^c}(z, t₀, t) = (1/(t - t₀)) ∫_{t₀}^t γ_{μ(τ)}(z) Δτ` (Definition 2.1, eq. (2.2)). -/
 noncomputable def ergodicGrowthRateOn (T : TimeScale) (z : ℂ) (t₀ t : ℝ) : ℝ :=
-  (t - t₀)⁻¹ * T.deltaIntegral (fun τ ↦ localGrowthRate (T.μ τ) z) t₀ t
+  (t - t₀)⁻¹ * T.deltaIntegral (fun τ ↦ hilgerGrowthRate (T.μ τ) z) t₀ t
 
 /-- The finite-horizon ergodic frequency `ω_{B^c}(z, t₀, t) = (1/(t - t₀)) ∫_{t₀}^t ω_{μ(τ)}(z) Δτ`
 (Definition 2.1, eq. (2.3)). -/
 noncomputable def ergodicFreqOn (T : TimeScale) (z : ℂ) (t₀ t : ℝ) : ℝ :=
-  (t - t₀)⁻¹ * T.deltaIntegral (fun τ ↦ localFreq (T.μ τ) z) t₀ t
+  (t - t₀)⁻¹ * T.deltaIntegral (fun τ ↦ hilgerFrequency (T.μ τ) z) t₀ t
 
 /-- Helper: real and imaginary parts of `∫_a^b f(τ) Δτ` for `f : ℝ → ℂ`. -/
 theorem re_deltaIntegral {T : TimeScale} {f : ℝ → ℂ} (hf : T.IsRdContinuous f)
@@ -550,12 +550,12 @@ theorem deltaExp_eq_exp_ergodic (T : TimeScale) (z : ℂ) {t₀ t : ℝ}
   have hsub : t - t₀ ≠ 0 := sub_ne_zero.mpr hne
   have hre : ergodicGrowthRateOn T z t₀ t * (t - t₀) =
       (T.deltaIntegral (fun τ ↦ cylinder (T.μ τ) z) t₀ t).re := by
-    unfold ergodicGrowthRateOn localGrowthRate
+    unfold ergodicGrowthRateOn hilgerGrowthRate
     rw [← re_deltaIntegral hcyl ht₀ ht]
     field_simp [hsub]
   have him : ergodicFreqOn T z t₀ t * (t - t₀) =
       (T.deltaIntegral (fun τ ↦ cylinder (T.μ τ) z) t₀ t).im := by
-    unfold ergodicFreqOn localFreq
+    unfold ergodicFreqOn hilgerFrequency
     rw [← im_deltaIntegral hcyl ht₀ ht]
     field_simp [hsub]
   rw [hre, him, ← Complex.exp_add]
@@ -569,11 +569,11 @@ variable (P : PeriodicTimeScale)
 
 /-- Single-period ergodic growth rate `γ_{B^c}(z) = (1/L) ∫_0^L γ_{μ(τ)}(z) Δτ` (eq. (2.7)). -/
 noncomputable def ergodicGrowthRateOff (z : ℂ) : ℝ :=
-  P.L⁻¹ * P.T.deltaIntegral (fun τ ↦ localGrowthRate (P.T.μ τ) z) 0 P.L
+  P.L⁻¹ * P.T.deltaIntegral (fun τ ↦ hilgerGrowthRate (P.T.μ τ) z) 0 P.L
 
 /-- Single-period ergodic frequency `ω_{B^c}(z) = (1/L) ∫_0^L ω_{μ(τ)}(z) Δτ` (eq. (2.8)). -/
 noncomputable def ergodicFreqOff (z : ℂ) : ℝ :=
-  P.L⁻¹ * P.T.deltaIntegral (fun τ ↦ localFreq (P.T.μ τ) z) 0 P.L
+  P.L⁻¹ * P.T.deltaIntegral (fun τ ↦ hilgerFrequency (P.T.μ τ) z) 0 P.L
 
 /-- General ergodic averaging theorem under (P): for any `L`-periodic rd-continuous function
 `g : ℝ → E`, `(1 / t) • ∫_0^t g(τ) Δτ → (1 / L) • ∫_0^L g(τ) Δτ` as `t → ∞` in `T`. -/
@@ -657,10 +657,10 @@ theorem tendsto_ergodic_average {E : Type*} [NormedAddCommGroup E] [NormedSpace 
 theorem tendsto_ergodicGrowthRateOn (z : ℂ) :
     Tendsto (fun t : ℝ ↦ ergodicGrowthRateOn P.T z 0 t)
       (atTop ⊓ 𝓟 (P.T : Set ℝ)) (𝓝 (P.ergodicGrowthRateOff z)) := by
-  have hg : P.T.IsRdContinuous (fun τ ↦ localGrowthRate (P.T.μ τ) z) :=
+  have hg : P.T.IsRdContinuous (fun τ ↦ hilgerGrowthRate (P.T.μ τ) z) :=
     (P.T.isRdContinuous_cylinder (isRdContinuous_const P.T z)).comp_continuous Complex.continuous_re
   have hper : ∀ t ∈ P.T, 0 ≤ t →
-      localGrowthRate (P.T.μ (t + P.L)) z = localGrowthRate (P.T.μ t) z :=
+      hilgerGrowthRate (P.T.μ (t + P.L)) z = hilgerGrowthRate (P.T.μ t) z :=
     fun t ht _ ↦ by rw [P.mu_add_period ht]
   simpa only [ergodicGrowthRateOn, ergodicGrowthRateOff, sub_zero, smul_eq_mul] using
     P.tendsto_ergodic_average hg hper
@@ -669,10 +669,10 @@ theorem tendsto_ergodicGrowthRateOn (z : ℂ) :
 theorem tendsto_ergodicFreqOn (z : ℂ) :
     Tendsto (fun t : ℝ ↦ ergodicFreqOn P.T z 0 t)
       (atTop ⊓ 𝓟 (P.T : Set ℝ)) (𝓝 (P.ergodicFreqOff z)) := by
-  have hg : P.T.IsRdContinuous (fun τ ↦ localFreq (P.T.μ τ) z) :=
+  have hg : P.T.IsRdContinuous (fun τ ↦ hilgerFrequency (P.T.μ τ) z) :=
     (P.T.isRdContinuous_cylinder (isRdContinuous_const P.T z)).comp_continuous Complex.continuous_im
   have hper : ∀ t ∈ P.T, 0 ≤ t →
-      localFreq (P.T.μ (t + P.L)) z = localFreq (P.T.μ t) z :=
+      hilgerFrequency (P.T.μ (t + P.L)) z = hilgerFrequency (P.T.μ t) z :=
     fun t ht _ ↦ by rw [P.mu_add_period ht]
   simpa only [ergodicFreqOn, ergodicFreqOff, sub_zero, smul_eq_mul] using
     P.tendsto_ergodic_average hg hper
@@ -680,7 +680,7 @@ theorem tendsto_ergodicFreqOn (z : ℂ) :
 /-- Norm of `e_z(t, 0)` equals `exp(∫_0^t γ_{μ(τ)}(z) Δτ)`. -/
 theorem norm_deltaExp_const (z : ℂ) {t : ℝ} (ht : t ∈ P.T) :
     ‖P.T.deltaExp (fun _ ↦ z) t 0‖ =
-      Real.exp (P.T.deltaIntegral (fun τ ↦ localGrowthRate (P.T.μ τ) z) 0 t) := by
+      Real.exp (P.T.deltaIntegral (fun τ ↦ hilgerGrowthRate (P.T.μ τ) z) 0 t) := by
   have hcyl : P.T.IsRdContinuous (fun τ ↦ cylinder (P.T.μ τ) z) :=
     P.T.isRdContinuous_cylinder (isRdContinuous_const P.T z)
   unfold deltaExp
@@ -694,10 +694,10 @@ theorem exponentiallyStable_iff {z : ℂ} (hz : z ∈ regressivePlane P.T) :
     (∃ M > 0, ∃ α > 0, ∀ t ∈ P.T, 0 ≤ t →
         ‖P.T.deltaExp (fun _ ↦ z) t 0‖ ≤ M * Real.exp (-α * t)) ↔
       P.ergodicGrowthRateOff z < 0 := by
-  have hg : P.T.IsRdContinuous (fun τ ↦ localGrowthRate (P.T.μ τ) z) :=
+  have hg : P.T.IsRdContinuous (fun τ ↦ hilgerGrowthRate (P.T.μ τ) z) :=
     (P.T.isRdContinuous_cylinder (isRdContinuous_const P.T z)).comp_continuous Complex.continuous_re
   have hper : ∀ t ∈ P.T, 0 ≤ t →
-      localGrowthRate (P.T.μ (t + P.L)) z = localGrowthRate (P.T.μ t) z :=
+      hilgerGrowthRate (P.T.μ (t + P.L)) z = hilgerGrowthRate (P.T.μ t) z :=
     fun t ht _ ↦ by rw [P.mu_add_period ht]
   constructor
   · rintro ⟨M, hM, α, hα, hdecay⟩
@@ -709,13 +709,13 @@ theorem exponentiallyStable_iff {z : ℂ} (hz : z ∈ regressivePlane P.T) :
       have h1 := hdecay ((n : ℝ) * P.L) (P.nsmul_mem n) hnL.le
       rw [P.norm_deltaExp_const z (P.nsmul_mem n), P.deltaIntegral_nsmul_period hg hper n,
         smul_eq_mul] at h1
-      have hlog : (n : ℝ) * P.T.deltaIntegral (fun τ ↦ localGrowthRate (P.T.μ τ) z) 0 P.L ≤
+      have hlog : (n : ℝ) * P.T.deltaIntegral (fun τ ↦ hilgerGrowthRate (P.T.μ τ) z) 0 P.L ≤
           Real.log M + -α * ((n : ℝ) * P.L) := by
         have hpos_rhs : 0 < M * Real.exp (-α * ((n : ℝ) * P.L)) := mul_pos hM (Real.exp_pos _)
         have h2 := Real.log_le_log (Real.exp_pos _) h1
         rwa [Real.log_exp, Real.log_mul hM.ne' (Real.exp_pos _).ne', Real.log_exp] at h2
       have hdiv := (div_le_div_iff_of_pos_right hnL).mpr hlog
-      have hlhs : (n : ℝ) * P.T.deltaIntegral (fun τ ↦ localGrowthRate (P.T.μ τ) z) 0 P.L /
+      have hlhs : (n : ℝ) * P.T.deltaIntegral (fun τ ↦ hilgerGrowthRate (P.T.μ τ) z) 0 P.L /
           ((n : ℝ) * P.L) = P.ergodicGrowthRateOff z := by
         unfold ergodicGrowthRateOff
         have hn_ne : (n : ℝ) ≠ 0 := (Nat.cast_pos.mpr hn).ne'
@@ -743,9 +743,9 @@ theorem exponentiallyStable_iff {z : ℂ} (hz : z ∈ regressivePlane P.T) :
     set k : ℕ := ⌊t / P.L⌋₊
     have hk_le : (k : ℝ) * P.L ≤ t := (le_div_iff₀ P.hL).mp (Nat.floor_le (div_nonneg ht0 P.hL.le))
     have hk_lt : t < ((k : ℝ) + 1) * P.L := (div_lt_iff₀ P.hL).mp (Nat.lt_floor_add_one (t / P.L))
-    have hsplit : P.T.deltaIntegral (fun τ ↦ localGrowthRate (P.T.μ τ) z) 0 t =
-        (k : ℝ) * P.T.deltaIntegral (fun τ ↦ localGrowthRate (P.T.μ τ) z) 0 P.L +
-        P.T.deltaIntegral (fun τ ↦ localGrowthRate (P.T.μ τ) z) ((k : ℝ) * P.L) t := by
+    have hsplit : P.T.deltaIntegral (fun τ ↦ hilgerGrowthRate (P.T.μ τ) z) 0 t =
+        (k : ℝ) * P.T.deltaIntegral (fun τ ↦ hilgerGrowthRate (P.T.μ τ) z) 0 P.L +
+        P.T.deltaIntegral (fun τ ↦ hilgerGrowthRate (P.T.μ τ) z) ((k : ℝ) * P.L) t := by
       rw [← smul_eq_mul, ← P.deltaIntegral_nsmul_period hg hper k,
         P.T.deltaIntegral_add_adjacent hg P.zero_mem (P.nsmul_mem k) htT]
     -- Show the remainder integral from `kL` to `t` equals the integral from `0` to `t - kL`.
@@ -754,8 +754,8 @@ theorem exponentiallyStable_iff {z : ℂ} (hz : z ∈ regressivePlane P.T) :
     have hrL : r ≤ P.L := by dsimp only [r]; linarith
     have hr_add : r + (k : ℝ) * P.L = t := sub_add_cancel t _
     have hrT : r ∈ P.T := (P.add_nsmul_mem_iff hr0 k).mp (hr_add ▸ htT)
-    have hrem_eq : P.T.deltaIntegral (fun τ ↦ localGrowthRate (P.T.μ τ) z) ((k : ℝ) * P.L) t =
-        P.T.deltaIntegral (fun τ ↦ localGrowthRate (P.T.μ τ) z) 0 r := by
+    have hrem_eq : P.T.deltaIntegral (fun τ ↦ hilgerGrowthRate (P.T.μ τ) z) ((k : ℝ) * P.L) t =
+        P.T.deltaIntegral (fun τ ↦ hilgerGrowthRate (P.T.μ τ) z) 0 r := by
       rw [← hr_add]
       clear hr_add hk_lt hk_le ht0 htT
       induction k with
@@ -771,7 +771,7 @@ theorem exponentiallyStable_iff {z : ℂ} (hz : z ∈ regressivePlane P.T) :
         filter_upwards [P.T.ae_mem_deltaMeasure] with s hsT hsIco
         exact hper s hsT ((by positivity [P.hL.le] : (0 : ℝ) ≤ (j : ℝ) * P.L).trans hsIco.1)
     rw [P.norm_deltaExp_const z htT, hsplit, Real.exp_add, hrem_eq, ← P.norm_deltaExp_const z hrT]
-    have hk_exp : (k : ℝ) * P.T.deltaIntegral (fun τ ↦ localGrowthRate (P.T.μ τ) z) 0 P.L =
+    have hk_exp : (k : ℝ) * P.T.deltaIntegral (fun τ ↦ hilgerGrowthRate (P.T.μ τ) z) 0 P.L =
         -α * ((k : ℝ) * P.L) := by
       dsimp only [α, ergodicGrowthRateOff]
       field_simp [P.hL.ne']

@@ -396,8 +396,8 @@ theorem ergodicCylinder_hilgerAdd_mod {z w : ℂ} (hz : z ∈ regressivePlane P.
   have hadd_rd : P.T.IsRdContinuous (fun τ ↦ hilgerAdd (P.T.μ τ) z w) := by
     unfold hilgerAdd
     exact ((isRdContinuous_const P.T z).add (isRdContinuous_const P.T w)).add
-      (((P.T.isRdContinuous_mu.comp_continuous Complex.continuous_ofReal).mul
-        (isRdContinuous_const P.T z)).mul (isRdContinuous_const P.T w))
+      (((isRdContinuous_const P.T z).mul (isRdContinuous_const P.T w)).mul
+        (P.T.isRdContinuous_mu.comp_continuous Complex.continuous_ofReal))
   have hint_add : IntegrableOn (fun τ ↦ cylinder (P.T.μ τ) (hilgerAdd (P.T.μ τ) z w))
       (Ico (0 : ℝ) P.L) P.T.deltaMeasure :=
     (P.T.isRdContinuous_cylinder hadd_rd).integrableOn_Ico P.zero_mem P.L_mem
@@ -555,7 +555,8 @@ theorem ergodicCylinder_hilgerNeg_eq {z : ℂ} (hz : z ∈ P.branchCutCompl) :
   · have h1 : 1 + (P.T.μ τ : ℂ) * hilgerNeg (P.T.μ τ) z = (1 + (P.T.μ τ : ℂ) * z)⁻¹ := by
       unfold hilgerNeg
       have hne : 1 + (P.T.μ τ : ℂ) * z ≠ 0 := P.branchCutCompl_subset_regressivePlane hz τ hτ
-      field_simp [hne]
+      have hne' : 1 + z * (P.T.μ τ : ℂ) ≠ 0 := by simpa [mul_comm] using hne
+      field_simp [hne, hne']
       ring
     rw [cylinder_of_ne_zero hμpos.ne', cylinder_of_ne_zero hμpos.ne', h1, ← neg_div]
     congr 1

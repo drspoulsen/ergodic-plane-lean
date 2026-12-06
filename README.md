@@ -9,13 +9,13 @@ A machine-verified Lean 4 / Mathlib formalization of:
 This repository is the flagship Tier-2 formalized paper in the
 [**Archive of Formalized Time Scales (AFTS)**](https://timescales-lean.github.io/TimeScales/)
 (`AFTS-2026-001`), built on top of the canonical
-[`timescales-lean/TimeScales`](https://github.com/timescales-lean/TimeScales) library.
+[`timescales-lean/TimeScales`](https://github.com/timescales-lean/TimeScales) library (`v0.2.0`).
 
 ## Modules
 
 | Module | Paper Section | Key Contents |
 | --- | --- | --- |
-| `ErgodicPlane/HilgerPlane.lean` | §1 (Def. 1.1, Prop. 1.2) | Hilger plane `ℂ_h`, strip `ℂ^{Ω(h)}`, `cylinderEquiv`, `⊕_h`/`⊖_h`, Hilger decomposition, `h → 0⁺` limits |
+| `ErgodicPlane/HilgerPlane.lean` | §1 (Prop. 1.2) | Builds on `TimeScales.HilgerPlane` (`ℂ_h`, `ℂ^{Ω(h)}`, `hilgerCylinderEquiv`, `⊕_h`/`⊖_h`, Hilger decomposition, `h → 0⁺` limits); adds Hilger disk `ℋ_h`, `ξ_h` preimage characterizations, and `τ ↘ h` right-hand limits for `h ≥ 0` |
 | `ErgodicPlane/Periodic.lean` | §1.6–§2 (Thm. 1.4, eq. 2.1) | `PeriodicTimeScale`, `Δ`-measure periodicity, `μ_max`, branch cut `B`, ergodic averages, exponential stability, `𝕋_{μ₁,…,μ_N}`, `ℙ_{a,b}` |
 | `ErgodicPlane/ErgodicCylinder.lean` | §3 (Def. 3.1, Thms. 3.2–3.3) | Noshiro–Warschawski univalence, analyticity and univalence of `ξ̄_{B^c}`, open mapping corollary |
 | `ErgodicPlane/BranchCut.lean` | §3 (Lem. 3.4, Thms. 3.5, 3.7, Props. 3.9–3.10, 3.14) | Branch-cut partition, one-sided limits, unique saddle points `α_n`, global extension `ξ̄` and univalence, `Γ₀`, Hilger disk bound, Nyquist bound `Ω = π/a` |

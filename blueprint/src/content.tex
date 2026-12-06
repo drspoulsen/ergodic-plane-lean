@@ -2,7 +2,7 @@
 
 \begin{definition}[Hilger complex plane and cylinder strip]
 \label{def:hilger_plane}
-\lean{ErgodicPlane.hilgerPlane, ErgodicPlane.cylinderStrip, ErgodicPlane.cylinderEquiv}
+\lean{TimeScale.hilgerPlane, TimeScale.hilgerCylinderStrip, TimeScale.hilgerCylinderEquiv}
 \leanok
 For graininess $h \ge 0$, the Hilger complex plane is
 $\C_h = \{z \in \C : 1 + hz \ne 0\}$ and the cylinder strip is
@@ -14,7 +14,7 @@ inverse $\xi_h^{-1}(w) = (e^{hw} - 1)/h$ for $h > 0$.
 \begin{proposition}[Hilger decomposition and $h \to 0^+$ limits]
 \label{prop:hilger_limits}
 \uses{def:hilger_plane}
-\lean{ErgodicPlane.hilger_decomp, ErgodicPlane.tendsto_hilgerRe, ErgodicPlane.tendsto_hilgerIm, ErgodicPlane.tendsto_hilgerPureIm}
+\lean{TimeScale.hilger_decomp, ErgodicPlane.hilgerDisk, ErgodicPlane.mem_hilgerDisk_iff, ErgodicPlane.mem_hilgerImaginaryCircle_iff_growthRate_zero, ErgodicPlane.tendsto_hilgerRe, ErgodicPlane.tendsto_hilgerIm, ErgodicPlane.tendsto_hilgerPureIm}
 \leanok
 Every $z \in \C_h$ admits the Hilger decomposition
 $z = \Re_h(z) \hilgadd_h \icirc\,\Im_h(z)$, and as $h \to 0^+$ we recover

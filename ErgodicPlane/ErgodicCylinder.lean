@@ -179,7 +179,7 @@ theorem ergodicCylinderOff_re (z : ℂ) :
     (P.ergodicCylinderOff z).re = P.ergodicGrowthRateOff z := by
   have hcyl : P.T.IsRdContinuous (fun τ ↦ cylinder (P.T.μ τ) z) :=
     P.T.isRdContinuous_cylinder (isRdContinuous_const P.T z)
-  unfold ergodicCylinderOff ergodicGrowthRateOff localGrowthRate
+  unfold ergodicCylinderOff ergodicGrowthRateOff hilgerGrowthRate
   rw [← Complex.ofReal_inv, Complex.re_ofReal_mul, re_deltaIntegral hcyl P.zero_mem P.L_mem]
 
 /-- Imaginary part of `ξ̄_{B^c}(z)` equals `ω_{B^c}(z)`. -/
@@ -187,7 +187,7 @@ theorem ergodicCylinderOff_im (z : ℂ) :
     (P.ergodicCylinderOff z).im = P.ergodicFreqOff z := by
   have hcyl : P.T.IsRdContinuous (fun τ ↦ cylinder (P.T.μ τ) z) :=
     P.T.isRdContinuous_cylinder (isRdContinuous_const P.T z)
-  unfold ergodicCylinderOff ergodicFreqOff localFreq
+  unfold ergodicCylinderOff ergodicFreqOff hilgerFrequency
   rw [← Complex.ofReal_inv, Complex.im_ofReal_mul, im_deltaIntegral hcyl P.zero_mem P.L_mem]
 
 /-- **Equation (3.1)**: `ξ̄_{B^c}(z) = γ_{B^c}(z) + i * ω_{B^c}(z)`. -/
@@ -502,14 +502,14 @@ theorem ergodicFreqOff_pos_of_im_pos {z : ℂ} (him : 0 < z.im) : 0 < P.ergodicF
     · exact hB
   unfold ergodicFreqOff
   refine mul_pos (inv_pos.mpr P.hL) ?_
-  have hfreq_rd : P.T.IsRdContinuous (fun τ ↦ localFreq (P.T.μ τ) z) :=
+  have hfreq_rd : P.T.IsRdContinuous (fun τ ↦ hilgerFrequency (P.T.μ τ) z) :=
     (P.T.isRdContinuous_cylinder (isRdContinuous_const P.T z)).comp_continuous Complex.continuous_im
-  have hfreq_pos : ∀ τ ∈ P.T, 0 < localFreq (P.T.μ τ) z := by
+  have hfreq_pos : ∀ τ ∈ P.T, 0 < hilgerFrequency (P.T.μ τ) z := by
     intro τ _
     rcases eq_or_lt_of_le (P.T.mu_nonneg τ) with hμ0 | hμpos
-    · rw [← hμ0, localFreq_zero]
+    · rw [← hμ0, hilgerFrequency_zero]
       exact him
-    · rw [localFreq_of_ne_zero hμpos.ne']
+    · rw [hilgerFrequency_of_ne_zero hμpos.ne']
       refine div_pos ?_ hμpos
       have him_pos : 0 < (1 + (P.T.μ τ : ℂ) * z).im := by simp [mul_pos hμpos him]
       exact lt_of_le_of_ne (Complex.arg_nonneg_iff.mpr him_pos.le) fun h0 ↦
@@ -519,13 +519,13 @@ theorem ergodicFreqOff_pos_of_im_pos {z : ℂ} (him : 0 < z.im) : 0 < P.ergodicF
     have hmax_pos : 0 < P.T.μ t₀ := ht₀mu.symm ▸ P.muMax_pos_iff.mpr hsc
     exact lt_of_lt_of_le (mul_pos hmax_pos (hfreq_pos t₀ ht₀T))
       (P.le_deltaIntegral_of_nonneg hfreq_rd (fun τ hτ _ ↦ (hfreq_pos τ hτ).le) ht₀T ht₀Ico)
-  · have hconst : P.T.deltaIntegral (fun τ ↦ localFreq (P.T.μ τ) z) 0 P.L = z.im * P.L := by
-      have hcongr : P.T.deltaIntegral (fun τ ↦ localFreq (P.T.μ τ) z) 0 P.L =
+  · have hconst : P.T.deltaIntegral (fun τ ↦ hilgerFrequency (P.T.μ τ) z) 0 P.L = z.im * P.L := by
+      have hcongr : P.T.deltaIntegral (fun τ ↦ hilgerFrequency (P.T.μ τ) z) 0 P.L =
           P.T.deltaIntegral (fun _ ↦ z.im) 0 P.L := by
         rw [P.T.deltaIntegral_of_le _ P.hL.le, P.T.deltaIntegral_of_le _ P.hL.le]
         refine setIntegral_congr_ae measurableSet_Ico ?_
         filter_upwards [P.T.ae_mem_deltaMeasure] with τ hτ _
-        rw [P.mu_eq_zero_of_not_hasScattered hsc hτ, localFreq_zero]
+        rw [P.mu_eq_zero_of_not_hasScattered hsc hτ, hilgerFrequency_zero]
       rw [hcongr, P.T.deltaIntegral_const P.zero_mem P.L_mem, sub_zero, smul_eq_mul, mul_comm]
     rw [hconst]
     exact mul_pos him P.hL

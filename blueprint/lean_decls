@@ -1,7 +1,10 @@
-ErgodicPlane.hilgerPlane
-ErgodicPlane.cylinderStrip
-ErgodicPlane.cylinderEquiv
-ErgodicPlane.hilger_decomp
+TimeScale.hilgerPlane
+TimeScale.hilgerCylinderStrip
+TimeScale.hilgerCylinderEquiv
+TimeScale.hilger_decomp
+ErgodicPlane.hilgerDisk
+ErgodicPlane.mem_hilgerDisk_iff
+ErgodicPlane.mem_hilgerImaginaryCircle_iff_growthRate_zero
 ErgodicPlane.tendsto_hilgerRe
 ErgodicPlane.tendsto_hilgerIm
 ErgodicPlane.tendsto_hilgerPureIm

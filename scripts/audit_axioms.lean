@@ -4,8 +4,10 @@ Run via: `lake env lean scripts/audit_axioms.lean`
 -/
 import ErgodicPlane
 
-#print axioms ErgodicPlane.cylinderEquiv
-#print axioms ErgodicPlane.hilger_decomp
+#print axioms TimeScale.hilgerCylinderEquiv
+#print axioms TimeScale.hilger_decomp
+#print axioms ErgodicPlane.mem_hilgerDisk_iff
+#print axioms ErgodicPlane.mem_hilgerImaginaryCircle_iff_growthRate_zero
 #print axioms ErgodicPlane.tendsto_hilgerRe
 #print axioms ErgodicPlane.tendsto_hilgerIm
 #print axioms ErgodicPlane.tendsto_hilgerPureIm

@@ -206,54 +206,54 @@ theorem contDensity_le_one : P.contDensity ≤ 1 := by
 theorem ergodicGrowthRateOff_eq_tsum (z : ℂ) :
     P.ergodicGrowthRateOff z =
       P.contDensity * z.re + P.L⁻¹ * ∑' t : P.rsIco, Real.log ‖1 + (P.T.μ t : ℂ) * z‖ := by
-  have hint : IntegrableOn (fun τ ↦ localGrowthRate (P.T.μ τ) z) (Ico (0 : ℝ) P.L)
+  have hint : IntegrableOn (fun τ ↦ hilgerGrowthRate (P.T.μ τ) z) (Ico (0 : ℝ) P.L)
       P.T.deltaMeasure :=
     ((P.T.isRdContinuous_cylinder (isRdContinuous_const P.T z)).comp_continuous
       Complex.continuous_re).integrableOn_Ico P.zero_mem P.L_mem
-  have h := P.deltaIntegral_comp_mu_eq (g := fun h ↦ localGrowthRate h z) hint
+  have h := P.deltaIntegral_comp_mu_eq (g := fun h ↦ hilgerGrowthRate h z) hint
   unfold ergodicGrowthRateOff contDensity
-  rw [h, smul_eq_mul, localGrowthRate_zero, mul_add, div_eq_inv_mul, mul_assoc]
+  rw [h, smul_eq_mul, hilgerGrowthRate_zero, mul_add, div_eq_inv_mul, mul_assoc]
   congr 2
   refine tsum_congr fun t ↦ ?_
-  rw [smul_eq_mul, localGrowthRate_of_ne_zero t.2.2.2.ne', mul_div_cancel₀ _ t.2.2.2.ne']
+  rw [smul_eq_mul, hilgerGrowthRate_of_ne_zero t.2.2.2.ne', mul_div_cancel₀ _ t.2.2.2.ne']
 
 /-- Summability of `t ↦ log ‖1 + μ(t) * z‖` over `P.rsIco` for every `z : ℂ`. -/
 theorem summable_log_norm_rsIco (z : ℂ) :
     Summable (fun t : P.rsIco ↦ Real.log ‖1 + (P.T.μ t : ℂ) * z‖) := by
-  have hint : IntegrableOn (fun τ ↦ localGrowthRate (P.T.μ τ) z) (Ico (0 : ℝ) P.L)
+  have hint : IntegrableOn (fun τ ↦ hilgerGrowthRate (P.T.μ τ) z) (Ico (0 : ℝ) P.L)
       P.T.deltaMeasure :=
     ((P.T.isRdContinuous_cylinder (isRdContinuous_const P.T z)).comp_continuous
       Complex.continuous_re).integrableOn_Ico P.zero_mem P.L_mem
-  refine (P.summable_mu_smul_of_integrableOn (g := fun h ↦ localGrowthRate h z) hint).congr ?_
+  refine (P.summable_mu_smul_of_integrableOn (g := fun h ↦ hilgerGrowthRate h z) hint).congr ?_
   intro t
-  rw [smul_eq_mul, localGrowthRate_of_ne_zero t.2.2.2.ne', mul_div_cancel₀ _ t.2.2.2.ne']
+  rw [smul_eq_mul, hilgerGrowthRate_of_ne_zero t.2.2.2.ne', mul_div_cancel₀ _ t.2.2.2.ne']
 
 /-- Series expansion of `ω_{B^c}(z)` valid for every `z : ℂ`:
 `ω_{B^c}(z) = p₀ * Im(z) + (1 / L) * ∑' t ∈ rsIco, arg(1 + μ(t) * z)`. -/
 theorem ergodicFreqOff_eq_tsum (z : ℂ) :
     P.ergodicFreqOff z =
       P.contDensity * z.im + P.L⁻¹ * ∑' t : P.rsIco, (1 + (P.T.μ t : ℂ) * z).arg := by
-  have hint : IntegrableOn (fun τ ↦ localFreq (P.T.μ τ) z) (Ico (0 : ℝ) P.L)
+  have hint : IntegrableOn (fun τ ↦ hilgerFrequency (P.T.μ τ) z) (Ico (0 : ℝ) P.L)
       P.T.deltaMeasure :=
     ((P.T.isRdContinuous_cylinder (isRdContinuous_const P.T z)).comp_continuous
       Complex.continuous_im).integrableOn_Ico P.zero_mem P.L_mem
-  have h := P.deltaIntegral_comp_mu_eq (g := fun h ↦ localFreq h z) hint
+  have h := P.deltaIntegral_comp_mu_eq (g := fun h ↦ hilgerFrequency h z) hint
   unfold ergodicFreqOff contDensity
-  rw [h, smul_eq_mul, localFreq_zero, mul_add, div_eq_inv_mul, mul_assoc]
+  rw [h, smul_eq_mul, hilgerFrequency_zero, mul_add, div_eq_inv_mul, mul_assoc]
   congr 2
   refine tsum_congr fun t ↦ ?_
-  rw [smul_eq_mul, localFreq_of_ne_zero t.2.2.2.ne', mul_div_cancel₀ _ t.2.2.2.ne']
+  rw [smul_eq_mul, hilgerFrequency_of_ne_zero t.2.2.2.ne', mul_div_cancel₀ _ t.2.2.2.ne']
 
 /-- Summability of `t ↦ arg(1 + μ(t) * z)` over `P.rsIco` for every `z : ℂ`. -/
 theorem summable_arg_rsIco (z : ℂ) :
     Summable (fun t : P.rsIco ↦ (1 + (P.T.μ t : ℂ) * z).arg) := by
-  have hint : IntegrableOn (fun τ ↦ localFreq (P.T.μ τ) z) (Ico (0 : ℝ) P.L)
+  have hint : IntegrableOn (fun τ ↦ hilgerFrequency (P.T.μ τ) z) (Ico (0 : ℝ) P.L)
       P.T.deltaMeasure :=
     ((P.T.isRdContinuous_cylinder (isRdContinuous_const P.T z)).comp_continuous
       Complex.continuous_im).integrableOn_Ico P.zero_mem P.L_mem
-  refine (P.summable_mu_smul_of_integrableOn (g := fun h ↦ localFreq h z) hint).congr ?_
+  refine (P.summable_mu_smul_of_integrableOn (g := fun h ↦ hilgerFrequency h z) hint).congr ?_
   intro t
-  rw [smul_eq_mul, localFreq_of_ne_zero t.2.2.2.ne', mul_div_cancel₀ _ t.2.2.2.ne']
+  rw [smul_eq_mul, hilgerFrequency_of_ne_zero t.2.2.2.ne', mul_div_cancel₀ _ t.2.2.2.ne']
 
 /-! ### Uniform lower bound on `‖1 + μ(t) * z‖`, openness of `ℂ_{μ(T)}`, and continuity of `γ` -/
 
@@ -1329,7 +1329,7 @@ theorem hasDerivAt_ergodicGrowthRateOff_real {x₀ : ℝ} (hx₀ : (x₀ : ℂ) 
     have heq : 1 + (P.T.μ τ : ℂ) * (x : ℂ) = ((1 + P.T.μ τ * x : ℝ) : ℂ) := by push_cast; ring
     rwa [heq, Complex.norm_real, Real.norm_eq_abs] at h1
   have hkey := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := μ)
-    (F := fun (x : ℝ) τ ↦ localGrowthRate (P.T.μ τ) (x : ℂ))
+    (F := fun (x : ℝ) τ ↦ hilgerGrowthRate (P.T.μ τ) (x : ℂ))
     (F' := fun (x : ℝ) τ ↦ (1 + P.T.μ τ * x)⁻¹)
     (s := Metric.ball x₀ r) (x₀ := x₀) (bound := fun _ ↦ c⁻¹)
     (Metric.ball_mem_nhds x₀ hr)
@@ -1348,8 +1348,8 @@ theorem hasDerivAt_ergodicGrowthRateOff_real {x₀ : ℝ} (hx₀ : (x₀ : ℂ) 
     (by
       filter_upwards [ae_restrict_of_ae P.T.ae_mem_deltaMeasure] with τ hτ x hx
       rcases eq_or_lt_of_le (P.T.mu_nonneg τ) with hμ0 | hμpos
-      · have hfun : (fun s : ℝ ↦ localGrowthRate (P.T.μ τ) (s : ℂ)) = id := by
-          ext s; rw [← hμ0, localGrowthRate_zero, Complex.ofReal_re]; rfl
+      · have hfun : (fun s : ℝ ↦ hilgerGrowthRate (P.T.μ τ) (s : ℂ)) = id := by
+          ext s; rw [← hμ0, hilgerGrowthRate_zero, Complex.ofReal_re]; rfl
         rw [hfun, ← hμ0, zero_mul, add_zero, inv_one]
         exact hasDerivAt_id x
       · have hne : 1 + P.T.μ τ * x ≠ 0 := abs_pos.mp (lt_of_lt_of_le hc (hreal_ge x hx τ hτ))
@@ -1363,14 +1363,14 @@ theorem hasDerivAt_ergodicGrowthRateOff_real {x₀ : ℝ} (hx₀ : (x₀ : ℂ) 
         rw [hval] at hdiv
         refine hdiv.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)
         dsimp only
-        rw [localGrowthRate_of_ne_zero hμpos.ne']
+        rw [hilgerGrowthRate_of_ne_zero hμpos.ne']
         have heq : 1 + (P.T.μ τ : ℂ) * (s : ℂ) = ((1 + P.T.μ τ * s : ℝ) : ℂ) := by push_cast; ring
         rw [heq, Complex.norm_real, Real.norm_eq_abs, Real.log_abs])
   have hderiv_int : HasDerivAt
-      (fun x : ℝ ↦ P.T.deltaIntegral (fun τ ↦ localGrowthRate (P.T.μ τ) (x : ℂ)) 0 P.L)
+      (fun x : ℝ ↦ P.T.deltaIntegral (fun τ ↦ hilgerGrowthRate (P.T.μ τ) (x : ℂ)) 0 P.L)
       (P.T.deltaIntegral (fun τ ↦ (1 + P.T.μ τ * x₀)⁻¹) 0 P.L) x₀ := by
-    have hfun : (fun x : ℝ ↦ P.T.deltaIntegral (fun τ ↦ localGrowthRate (P.T.μ τ) (x : ℂ)) 0 P.L) =
-        fun x : ℝ ↦ ∫ τ, localGrowthRate (P.T.μ τ) (x : ℂ) ∂μ :=
+    have hfun : (fun x : ℝ ↦ P.T.deltaIntegral (fun τ ↦ hilgerGrowthRate (P.T.μ τ) (x : ℂ)) 0 P.L) =
+        fun x : ℝ ↦ ∫ τ, hilgerGrowthRate (P.T.μ τ) (x : ℂ) ∂μ :=
       funext fun x ↦ P.T.deltaIntegral_of_le _ P.hL.le
     have hval : P.T.deltaIntegral (fun τ ↦ (1 + P.T.μ τ * x₀)⁻¹) 0 P.L =
         ∫ τ, (1 + P.T.μ τ * x₀)⁻¹ ∂μ := P.T.deltaIntegral_of_le _ P.hL.le
@@ -2787,7 +2787,7 @@ theorem discretePeriodic_gammaZero_bounded (μs : List ℝ) (hpos : ∀ m ∈ μ
   have hγ0 : P.ergodicGrowthRateOff z = 0 := P.ergodicGrowthRate_eq_off z ▸ hz.2
   -- Expand `0 = L * γ_{B^c}(z) = ∑ k : Fin μs.length, log ‖1 + μs[k] * z‖`.
   have hsum0 : ∑ k : Fin μs.length, Real.log ‖1 + (μs[k.1] : ℂ) * z‖ = 0 := by
-    have h1 : P.T.deltaIntegral (fun τ ↦ localGrowthRate (P.T.μ τ) z) 0 P.L = 0 := by
+    have h1 : P.T.deltaIntegral (fun τ ↦ hilgerGrowthRate (P.T.μ τ) z) 0 P.L = 0 := by
       unfold ergodicGrowthRateOff at hγ0
       exact (mul_eq_zero.mp hγ0).resolve_left (inv_ne_zero P.hL.ne')
     rw [discretePeriodic_deltaIntegral] at h1
@@ -2795,7 +2795,7 @@ theorem discretePeriodic_gammaZero_bounded (μs : List ℝ) (hpos : ∀ m ∈ μ
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     have hkpos : 0 < μs[k.1] := hpos _ (List.getElem_mem k.2)
     rw [discretePeriodic_mu_partialSum μs hpos hne k.1 k.2, smul_eq_mul,
-      localGrowthRate_of_ne_zero hkpos.ne', mul_div_cancel₀ _ hkpos.ne']
+      hilgerGrowthRate_of_ne_zero hkpos.ne', mul_div_cancel₀ _ hkpos.ne']
   -- Lower bound each `log ‖1 + μ_k z‖ ≥ (μ_k / (2 ‖1 + μ_k z‖²)) * (2 z.re + ‖z‖² μ_min)`.
   have hterm : ∀ k : Fin μs.length,
       (μs[k.1] / (2 * ‖1 + (μs[k.1] : ℂ) * z‖ ^ 2)) * (2 * z.re + ‖z‖ ^ 2 * μ_min) ≤
@@ -2887,7 +2887,7 @@ theorem discretePeriodic_ergodicFreq_bounds (μs : List ℝ) (hpos : ∀ m ∈ �
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     have hkpos : 0 < μs[k.1] := hpos _ (List.getElem_mem k.2)
     rw [discretePeriodic_mu_partialSum μs hpos hne k.1 k.2, smul_eq_mul,
-      localFreq_of_ne_zero hkpos.ne', mul_div_cancel₀ _ hkpos.ne']
+      hilgerFrequency_of_ne_zero hkpos.ne', mul_div_cancel₀ _ hkpos.ne']
   rw [ha_eq]
   by_cases hBc : z ∈ P.branchCutCompl
   · unfold ergodicFreq
