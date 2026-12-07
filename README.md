@@ -9,7 +9,7 @@ A machine-verified Lean 4 / Mathlib formalization of:
 This repository is the flagship Tier-2 formalized paper in the
 [**Archive of Formalized Time Scales (AFTS)**](https://timescales-lean.github.io/TimeScales/)
 (`AFTS-2026-001`), built on top of the canonical
-[`timescales-lean/TimeScales`](https://github.com/timescales-lean/TimeScales) library (`v0.2.0`).
+[`timescales-lean/TimeScales`](https://github.com/timescales-lean/TimeScales) library (`v0.4.0`).
 
 ## Modules
 
