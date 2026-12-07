@@ -112,20 +112,25 @@ $x \to -\infty$ gives $\alpha_0$.
 \begin{theorem}[Global univalence, stability boundary, and Nyquist bound]
 \label{thm:global_univalence}
 \uses{thm:ergodic_cyl_off, lem:branch_partition, thm:exp_stability}
-\lean{ErgodicPlane.PeriodicTimeScale.ergodicCylinder, ErgodicPlane.PeriodicTimeScale.injOn_ergodicCylinder, ErgodicPlane.PeriodicTimeScale.interior_stabilityRegion, ErgodicPlane.PeriodicTimeScale.frontier_stabilityRegion_inter, ErgodicPlane.PeriodicTimeScale.discretePeriodic_gammaZero_bounded, ErgodicPlane.PeriodicTimeScale.discretePeriodic_ergodicFreq_bounds}
+\lean{ErgodicPlane.PeriodicTimeScale.ergodicCylinder, ErgodicPlane.PeriodicTimeScale.ergodicCylinderOnCut_of_gammaDeriv_eq_zero, ErgodicPlane.PeriodicTimeScale.ergodicFreq_pos_of_saddle, ErgodicPlane.PeriodicTimeScale.gammaDeriv_neg_of_leftmost_contDensity_zero, ErgodicPlane.PeriodicTimeScale.injOn_ergodicCylinder, ErgodicPlane.PeriodicTimeScale.interior_stabilityRegion, ErgodicPlane.PeriodicTimeScale.frontier_stabilityRegion_inter, ErgodicPlane.PeriodicTimeScale.discretePeriodic_gammaZero_bounded, ErgodicPlane.PeriodicTimeScale.discretePeriodic_ergodicFreq_bounds}
 \leanok
-The branch-cut extension $\xibar : \C_{\mu(\T)} \to \C^\Omega$ is globally univalent,
-maps the stability boundary $\Gamma_0 = \partial\mathcal{S}(\T) \cap \C_{\mu(\T)}$
-into the imaginary axis, satisfies $\|z + 1/\mu_{\min}\| \le 1/\mu_{\min}$ on
-$\T_{\mu_1,\dots,\mu_N}$, and obeys the Nyquist frequency bound $-\pi/a < \omega(z) \le \pi/a$.
+The branch-cut extension $\xibar : \C_{\mu(\T)} \to \C^\Omega$ defined on $B \setminus \{-1/\mu_n\}$
+by the unified sign rule $\gamma_B'(x) > 0 \mapsto \gamma_B(x) - i\omega_B(x)$ and
+$\gamma_B'(x) \le 0 \mapsto \gamma_B(x) + i\omega_B(x)$ (mapping every saddle point to positive
+frequency) is globally univalent, maps the stability boundary
+$\Gamma_0 = \partial\mathcal{S}(\T) \cap \C_{\mu(\T)}$ into the imaginary axis, satisfies
+$\|z + 1/\mu_{\min}\| \le 1/\mu_{\min}$ on $\T_{\mu_1,\dots,\mu_N}$, and obeys the Nyquist
+frequency bound $-\pi/a < \omega(z) \le \pi/a$.
 \end{theorem}
 \begin{proof}
 \leanok
 \uses{thm:ergodic_cyl_off, lem:branch_partition, thm:exp_stability}
-Splitting each branch interval $I_n$ at $\alpha_n$ assigns opposite imaginary signs on the two
-strictly monotone halves, keeping the branch-cut image disjoint from $\xibar(B^c)$ and proving
-global injectivity. Harmonicity of $\gamma$ identifies $\Gamma_0$ with the zero level set, and
-comparing against the minimum graininess $\mu_{\min}$ gives the disk and Nyquist bounds.
+Splitting each branch interval $I_n$ (and $I_0$ when $p_0 > 0$) at its saddle point assigns
+$-i\omega_B$ where $\gamma_B' > 0$ and $+i\omega_B$ where $\gamma_B' \le 0$ (which automatically
+agrees with $+i\omega_0$ on all of $I_0$ when $p_0 = 0$, since $\gamma_B' < 0$ there). This keeps
+the branch-cut image disjoint from $\xibar(B^c)$ and strictly monotone on each half-interval,
+proving global injectivity. Harmonicity of $\gamma$ identifies $\Gamma_0$ with the zero level set,
+and comparing against the minimum graininess $\mu_{\min}$ gives the disk and Nyquist bounds.
 \end{proof}
 
 \chapter{The Box Plus Operation and Ergodic Decomposition}
@@ -139,7 +144,7 @@ For all $z, w \in \C_{\mu(\T)}$,
 $\frac{1}{L}\int_0^L \xi_{\mu(t)}(z \hilgadd_{\mu(t)} w)\,\Delta t
 \equiv \xibar_{B^c}(z) + \xibar_{B^c}(w) \pmod{2\pi i/L}$
 (specializing to $\bmod\, 2i\Omega$ on $h\Z$, while correcting the published
-$\bmod\, 2i\Omega$ statement on nonuniform scales such as $\T_{1,4,4}$).
+$\bmod\, 2i\Omega$ statement on nonuniform scales such as $\T_{1,2}$ and $\T_{1,4,4}$).
 For $z \in B^c$, $\frac{1}{L}\int_0^L \xi_{\mu(t)}(\hilgneg_{\mu(t)} z)\,\Delta t = -\xibar_{B^c}(z)$.
 \end{proposition}
 \begin{proof}
@@ -181,4 +186,96 @@ $\icirc\,\Im_{\T}(z)$ exists, $z = \Re_{\T}(z) \boxp \icirc\,\Im_{\T}(z)$.
 \uses{prop:box_plus_laws}
 Since $\xibar(\Re_{\T}(z)) = \Re(\xibar(z))$ and $\xibar(\icirc\,\Im_{\T}(z)) = i\,\Im(\xibar(z))$,
 their sum modulo $2i\Omega$ equals $\xibar(z)$, and applying $\xibar^{-1}$ gives the decomposition.
+\end{proof}
+
+\chapter{Verified Examples and Sharpness Counterexamples}
+
+\begin{proposition}[Non-surjectivity, non-closure, and ergodic decomposition on $\T_{1,2}$]
+\label{prop:ex_t12}
+\uses{thm:global_univalence, prop:ergodic_decomp}
+\lean{ErgodicPlane.Examples.T12, ErgodicPlane.Examples.T12_ergodicCylinder_saddle, ErgodicPlane.Examples.T12_ergodicCylinderInv_missing, ErgodicPlane.Examples.T12_boxPlus_none, ErgodicPlane.Examples.T12_ergodicRe_saddle, ErgodicPlane.Examples.T12_ergodicPureIm_pi_div_three, ErgodicPlane.Examples.T12_ergodic_decomp_saddle}
+\leanok
+On $\T_{1,2}$ ($L = 3$, $\Omega = 2\pi/3$), the unique saddle point $\alpha_1 = -3/4$ satisfies
+$\xibar(-3/4) = -\ln 2 + i\pi/3$, while $z^* = -\ln 2 - i\pi/3 \in \C^\Omega$ has no preimage
+under $\xibar$ (Example~3.13) and $(-3/4) \boxplus_{\T_{1,2}} (-3/2)$ is undefined (Example~4.1).
+Moreover, the rectangular ergodic decomposition of $-3/4$ has exact closed form (Example~4.9):
+\[
+  \Re_{\T_{1,2}}(-3/4) = \frac{-3 + \sqrt{2}}{4}, \qquad
+  \icirc\,(\pi/3) = -\frac{3}{4} + i\frac{\sqrt{7}}{4}, \qquad
+  -\frac{3}{4} = \Re_{\T_{1,2}}(-3/4) \boxplus_{\T_{1,2}} \icirc\,(\pi/3).
+\]
+\end{proposition}
+\begin{proof}
+\leanok
+\uses{thm:global_univalence, prop:ergodic_decomp}
+Evaluating $\gamma_B'(-3/4) = 0$ gives $\xibar(-3/4) = -\ln 2 + i\pi/3$ by the unified branch-cut
+rule. On any discrete periodic scale, $e^{L\xibar(z)} = \prod_k (1 + \mu_k z)$, so any preimage
+of $-\ln 2 - i\pi/3$ must satisfy $(1+z)(1+2z) = -1/8$, i.e.\ $(4z+3)^2 = 0$, forcing $z = -3/4$
+and contradicting $\Im(\xibar(-3/4)) = +\pi/3$. Since $\xibar(-3/2) = 2\pi i/3$, the sum
+$\xibar(-3/4) + \xibar(-3/2)$ wraps modulo $4\pi i/3$ to the missing point $-\ln 2 - i\pi/3$.
+Direct evaluation of $\xibar$ at $(-3+\sqrt{2})/4 \in B^c$ and $-3/4 + i\sqrt{7}/4 \in B^c$
+certifies the exact ergodic decomposition.
+\end{proof}
+
+\begin{proposition}[Missing pure imaginary point on $\T_{1,4,4}$]
+\label{prop:ex_t144}
+\uses{thm:global_univalence}
+\lean{ErgodicPlane.Examples.T144, ErgodicPlane.Examples.T144_ergodicPureIm_exists, ErgodicPlane.Examples.T144_ergodicPureIm_neg_none}
+\leanok
+On $\T_{1,4,4}$ ($L = 9$, $\Omega = \pi/3$), the saddle point $\alpha_1 = -3/4$ lies on the
+stability boundary $\Gamma_0$ with $\icirc\,(2\pi/9) = -3/4$, whereas $\icirc\,(-2\pi/9)$ does
+not exist (Example~3.12(2)).
+\end{proposition}
+\begin{proof}
+\leanok
+\uses{thm:global_univalence}
+Direct evaluation gives $\gamma_B'(-3/4) = 0$, $\gamma(-3/4) = 0$, and $\omega(-3/4) = 2\pi/9$,
+so $\icirc\,(2\pi/9) = -3/4$. Any preimage $z$ of $-2\pi i/9$ satisfies
+$(1+z)(1+4z)^2 = e^{-2\pi i} = 1$, i.e.\ $z(4z+3)^2 = 0$, leaving only $z = 0$ (frequency $0$)
+and $z = -3/4$ (frequency $+2\pi/9$).
+\end{proof}
+
+\begin{proposition}[Sharpness of the $2\pi i/L$ modulus in Proposition~4.2]
+\label{prop:ex_prop42_sharp}
+\uses{prop:avg_circle_plus}
+\lean{ErgodicPlane.Examples.prop42_counterexample_mod_two_nyquist}
+\leanok
+On $\T_{1,2}$ ($L = 3$, $\Omega = 2\pi/3$), the point $z = -1 + i/2 \in B^c$ satisfies
+\[
+  \frac{1}{L}\int_0^L \xi_{\mu(t)}(z \hilgadd_{\mu(t)} z)\,\Delta t
+  = 2\xibar_{B^c}(z) - \frac{2\pi i}{3},
+\]
+whose discrepancy $-2\pi i/3 = -i\Omega$ is an integer multiple of $2\pi i/L$ but not of
+$2i\Omega = 4\pi i/3$.
+\end{proposition}
+\begin{proof}
+\leanok
+\uses{prop:avg_circle_plus}
+At $\mu = 1$ we have $1 + z = i/2$ and $(1+z)^2 = -1/4$ (argument doubles from $\pi/2$ to $\pi$
+with no branch wrap), whereas at $\mu = 2$ we have $1 + 2z = -1 + i$ and $(1+2z)^2 = -2i$
+(argument $3\pi/4$ doubles to $3\pi/2$ and wraps by $-2\pi$ to $-\pi/2$). Averaging over $L = 3$
+gives an exact discrepancy of $-2\pi i/3 = -i\Omega \not\equiv 0 \pmod{2i\Omega}$.
+\end{proof}
+
+\begin{proposition}[Real boundary witness on $\mathbb{P}_{1/4,1}$ for Example~3.12(3) and Propositions~4.5--4.6]
+\label{prop:ex_p14_1}
+\uses{thm:global_univalence, prop:box_plus_laws}
+\lean{ErgodicPlane.Examples.P14_1, ErgodicPlane.Examples.P14_1_real_ergodicPureIm_pair}
+\leanok
+On $\mathbb{P}_{1/4,1}$ ($L = 5/4$, $p_0 = 1/5$, $\Omega = \infty$), there exist two distinct real
+points $r_2 < -5 < r_1 < -1$ on $\Gamma_0 \cap \R^-$ such that
+$\icirc\,(4\pi/5) = r_1$, $\icirc\,(-4\pi/5) = r_2$, $\boxminus_{\mathbb{P}_{1/4,1}} r_1 = r_2$,
+and $\overline{e_{r_1}(1/4, 0)} \ne e_{r_2}(1/4, 0)$. In particular, the hypothesis
+$\icirc\,\omega \notin \R$ in Propositions~4.5--4.6 is genuinely necessary.
+\end{proposition}
+\begin{proof}
+\leanok
+\uses{thm:global_univalence, prop:box_plus_laws}
+For $x < -1$, $\gamma_B(x) = \frac{4}{5}(\frac{1}{4}x + \ln(-(1+x)))$ satisfies $\gamma_B(-17) < 0$,
+$\gamma_B(-5) > 0$, and $\gamma_B(-2) < 0$, so the intermediate value theorem produces roots
+$r_2 \in (-17, -5)$ and $r_1 \in (-5, -2)$ on opposite sides of the saddle $\alpha_0 = -5$.
+Under the unified sign rule on $I_0$, $\xibar(r_1) = 4\pi i/5$ and $\xibar(r_2) = -4\pi i/5$,
+giving $\boxminus_{\mathbb{P}_{1/4,1}} r_1 = r_2$. Because $\mu \equiv 0$ on $[0, 1/4)$,
+$e_r(1/4, 0) = e^{r/4} \in \R$ is strictly increasing in $r$, so
+$\overline{e_{r_1}(1/4, 0)} = e^{r_1/4} \ne e^{r_2/4} = e_{r_2}(1/4, 0)$.
 \end{proof}

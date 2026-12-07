@@ -344,7 +344,9 @@ theorem ergodicCylinder_mem_strip {z : ℂ} (hz : z ∈ regressivePlane P.T) :
       rw [P.ergodicCylinder_eq_of_mem_branchCut hB]
       unfold ergodicCylinderOnCut
       by_cases hleft : ∀ t : P.rsIco, 1 + P.T.μ t * z.re < 0
-      · simp only [eq_true hleft, hp0, true_or, ↓reduceIte, Complex.add_im, Complex.ofReal_im,
+      · have hgd_not_pos : ¬(0 < P.gammaDeriv z.re) :=
+          not_lt.mpr (P.gammaDeriv_neg_of_leftmost_contDensity_zero hx hp0 hleft).le
+        simp only [eq_false hgd_not_pos, ↓reduceIte, Complex.add_im, Complex.ofReal_im,
           Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, zero_mul, one_mul,
           zero_add]
         exact ⟨lt_trans (neg_lt_zero.mpr (by positivity [Real.pi_pos, P.hL, hcard_pos]))
@@ -364,8 +366,6 @@ theorem ergodicCylinder_mem_strip {z : ℂ} (hz : z ∈ regressivePlane P.T) :
           simp only [Finset.sum_const, nsmul_eq_mul] at h1
           rw [div_eq_inv_mul]
           exact mul_lt_mul_of_pos_left h1 (inv_pos.mpr P.hL)
-        have hnot : ¬∀ t : P.rsIco, 1 + P.T.μ t * z.re < 0 := fun hall ↦ by linarith [hall t₀]
-        simp only [hnot, ↓reduceIte]
         split_ifs
         · simp only [Complex.sub_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re, Complex.I_im,
             Complex.ofReal_re, zero_mul, one_mul, zero_add, zero_sub]
@@ -656,7 +656,8 @@ theorem boxNeg_boxPlus {z w s nz nw : ℂ} (hs : P.boxPlus z w = some s)
   rw [hs_eq, hnz_eq, hnw_eq, stripNeg_stripAdd P.nyquistFreq_pos]
 
 /-- **Proposition 4.4(8)**: For `z ∈ Γ₀ ∩ B^c` (i.e. `z ∈ (Γ₀ \ ℝ) ∪ {0}`), `⊟_T z` exists and
-equals `conj z`. In particular, if `z = ⊙ı ω` with `z ∉ ℝ`, then `⊟_T (⊙ı ω) = ⊙ı (-ω) = conj (⊙ı ω)`. -/
+equals `conj z`. In particular, if `z = ⊙ı ω` with `z ∉ ℝ`, then
+`⊟_T (⊙ı ω) = ⊙ı (-ω) = conj (⊙ı ω)`. -/
 theorem boxNeg_gammaZero {z : ℂ} (hz : z ∈ P.gammaZero) (hBc : z ∈ P.branchCutCompl) :
     P.boxNeg z = some (starRingEnd ℂ z) := by
   have hczBc : starRingEnd ℂ z ∈ P.branchCutCompl := by

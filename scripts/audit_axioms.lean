@@ -34,3 +34,12 @@ import ErgodicPlane
 #print axioms ErgodicPlane.PeriodicTimeScale.conj_deltaExp_ergodicPureIm
 #print axioms ErgodicPlane.PeriodicTimeScale.deltaExp_circleMinus_ergodicPureIm
 #print axioms ErgodicPlane.PeriodicTimeScale.ergodic_decomp
+#print axioms ErgodicPlane.PeriodicTimeScale.ergodicFreq_pos_of_saddle
+#print axioms ErgodicPlane.Examples.T12_ergodicCylinder_saddle
+#print axioms ErgodicPlane.Examples.T12_ergodicCylinderInv_missing
+#print axioms ErgodicPlane.Examples.T12_boxPlus_none
+#print axioms ErgodicPlane.Examples.T12_ergodic_decomp_saddle
+#print axioms ErgodicPlane.Examples.T144_ergodicPureIm_exists
+#print axioms ErgodicPlane.Examples.T144_ergodicPureIm_neg_none
+#print axioms ErgodicPlane.Examples.prop42_counterexample_mod_two_nyquist
+#print axioms ErgodicPlane.Examples.P14_1_real_ergodicPureIm_pair

@@ -1879,25 +1879,20 @@ theorem existsUnique_saddlePoint_leftmost (hp0 : 0 < P.contDensity)
 
 /-! ### Theorem 3.5: Global Ergodic Cylinder Transformation `ξ̄` and Global Univalence -/
 
-/-- The branch-cut extension `ξ̄_B` on `B \ {-1/μ_n}` matching eqs. (3.4)–(3.5) of Davis, Jackson,
-and Poulsen (EJDE 2026) verbatim:
-- On `I₀` with `p₀ = 0`: `+i ω₀` throughout;
-- On `I₀` with `p₀ > 0`: `+i ω₀` on `(-∞, α₀]` (`γ_B' ≥ 0`) and `-i ω₀` on `(α₀, -1/μ_N)`
-  (`γ_B' < 0`);
-- On each interior `I_n`: `-i ω_n` on `(-1/μ_{n+1}, α_n]` (`γ_B' ≥ 0`) and `+i ω_n` on
-  `(α_n, -1/μ_n)` (`γ_B' < 0`). -/
+/-- The branch-cut extension `ξ̄_B` on `B \ {-1/μ_n}` matching the unified sign convention of
+Davis, Jackson, and Poulsen (EJDE 2026) and its examples (Examples 3.12, 3.13, 4.9, and Figure 6):
+- Where `γ_B'(x) > 0` (to the left of the saddle point on `I_n`, and on `I₀` when `p₀ > 0`):
+  `γ_B(x) - i ω_B(x)` (lower one-sided limit);
+- Where `γ_B'(x) ≤ 0` (at and to the right of the saddle point on `I_n` or `I₀`, and everywhere
+  on `I₀` when `p₀ = 0`, where `γ_B'(x) < 0`):
+  `γ_B(x) + i ω_B(x)` (upper one-sided limit).
+In particular, every saddle point `α_n` (or `α₀`) maps to `+i ω_n` (positive frequency). -/
 noncomputable def ergodicCylinderOnCut (x : ℝ) : ℂ :=
   open scoped Classical in
-  if ∀ t : P.rsIco, 1 + P.T.μ t * x < 0 then
-    if P.contDensity = 0 ∨ 0 ≤ P.gammaDeriv x then
-      (P.ergodicGrowthRateOff (x : ℂ) : ℂ) + Complex.I * (P.ergodicFreqOff (x : ℂ) : ℂ)
-    else
-      (P.ergodicGrowthRateOff (x : ℂ) : ℂ) - Complex.I * (P.ergodicFreqOff (x : ℂ) : ℂ)
+  if 0 < P.gammaDeriv x then
+    (P.ergodicGrowthRateOff (x : ℂ) : ℂ) - Complex.I * (P.ergodicFreqOff (x : ℂ) : ℂ)
   else
-    if 0 ≤ P.gammaDeriv x then
-      (P.ergodicGrowthRateOff (x : ℂ) : ℂ) - Complex.I * (P.ergodicFreqOff (x : ℂ) : ℂ)
-    else
-      (P.ergodicGrowthRateOff (x : ℂ) : ℂ) + Complex.I * (P.ergodicFreqOff (x : ℂ) : ℂ)
+    (P.ergodicGrowthRateOff (x : ℂ) : ℂ) + Complex.I * (P.ergodicFreqOff (x : ℂ) : ℂ)
 
 /-- **Theorem 3.5**: Global ergodic cylinder transformation `ξ̄ : ℂ_{μ(T)} → ℂ^Ω`. -/
 noncomputable def ergodicCylinder (z : ℂ) : ℂ :=
@@ -1969,6 +1964,45 @@ theorem ergodicCylinderOnCut_abs_im {x : ℝ} (hx : x ∈ P.puncturedCutReal) :
   rcases P.ergodicCylinderOnCut_im_eq_or x with h | h
   · rw [h, abs_of_pos hpos]
   · rw [h, abs_neg, abs_of_pos hpos]
+
+/-- Every saddle point `α ∈ B \ {-1/μ_n}` (where `γ_B'(α) = 0`) maps to the positive frequency
+`+i ω_B(α)`, matching Examples 3.12, 3.13, 4.9, and Figure 6. -/
+theorem ergodicCylinderOnCut_of_gammaDeriv_eq_zero {x : ℝ} (h0 : P.gammaDeriv x = 0) :
+    P.ergodicCylinderOnCut x =
+      (P.ergodicGrowthRateOff (x : ℂ) : ℂ) + Complex.I * (P.ergodicFreqOff (x : ℂ) : ℂ) := by
+  simp [ergodicCylinderOnCut, h0]
+
+/-- Every saddle point on the branch cut has strictly positive ergodic frequency. -/
+theorem ergodicFreq_pos_of_saddle {x : ℝ} (hx : x ∈ P.puncturedCutReal)
+    (h0 : P.gammaDeriv x = 0) : 0 < P.ergodicFreq (x : ℂ) := by
+  unfold ergodicFreq
+  rw [P.ergodicCylinder_eq_of_mem_branchCut hx.1, Complex.ofReal_re,
+    P.ergodicCylinderOnCut_of_gammaDeriv_eq_zero h0]
+  simpa using P.ergodicFreqOff_real_pos hx
+
+/-- On the leftmost ray `I₀` (where `1 + μ(t) * x < 0` for all right-scattered `t`) when
+`p₀ = 0`, we have `γ_B'(x) < 0`. -/
+theorem gammaDeriv_neg_of_leftmost_contDensity_zero {x : ℝ} (hx : x ∈ P.puncturedCutReal)
+    (hp0 : P.contDensity = 0) (hleft : ∀ t : P.rsIco, 1 + P.T.μ t * x < 0) :
+    P.gammaDeriv x < 0 := by
+  obtain ⟨hmax, _, _⟩ := P.mem_puncturedCutReal_iff.mp hx
+  have hsc : P.HasScattered := P.muMax_pos_iff.mp hmax
+  rw [P.gammaDeriv_eq_tsum hx.2, hp0, zero_add]
+  refine mul_neg_of_pos_of_neg (inv_pos.mpr P.hL) ?_
+  obtain ⟨t₀, ht₀T, ht₀Ico, ht₀mu⟩ := P.exists_mu_eq_muMax hsc
+  let u₀ : P.rsIco := ⟨t₀, ht₀T, ht₀Ico, ht₀mu.symm ▸ hmax⟩
+  have hsumm : Summable (fun t : P.rsIco ↦ P.T.μ t / (1 + P.T.μ t * x)) := by
+    have hint := (P.isRdContinuous_inv_one_add_mu_mul_real x).integrableOn_Ico
+      P.zero_mem P.L_mem
+    exact (P.summable_mu_smul_of_integrableOn (g := fun h ↦ (1 + h * x)⁻¹) hint).congr
+      fun t ↦ by rw [smul_eq_mul, div_eq_mul_inv]
+  have hle : ∑' t : P.rsIco, P.T.μ t / (1 + P.T.μ t * x) ≤
+      P.T.μ u₀ / (1 + P.T.μ u₀ * x) := by
+    have hneg := hsumm.neg.le_tsum u₀ fun t _ ↦
+      neg_nonneg.mpr (div_nonpos_of_nonneg_of_nonpos t.2.2.2.le (hleft t).le)
+    rw [tsum_neg] at hneg
+    linarith
+  exact lt_of_le_of_lt hle (div_neg_of_pos_of_neg u₀.2.2.2 (hleft u₀))
 
 /-- **Theorem 3.5 (Global Univalence)**: `ξ̄` is globally injective on `ℂ_{μ(T)}`. -/
 theorem injOn_ergodicCylinder : Set.InjOn P.ergodicCylinder (regressivePlane P.T) := by
@@ -2196,14 +2230,7 @@ theorem injOn_ergodicCylinder : Set.InjOn P.ergodicCylinder (regressivePlane P.T
         · have : P.T.μ r * x < P.T.μ r * b := mul_lt_mul_of_pos_left hlt hrpos
           change ¬(1 + P.T.μ r * b < 0); linarith
       exact hub (hfin_eq.symm ▸ hua)
-    -- Step 2: `a` and `b` have the same `isLeftmost` status and the same sign of `Im`.
-    have hleft_iff : (∀ t : P.rsIco, 1 + P.T.μ t * a < 0) ↔
-        (∀ t : P.rsIco, 1 + P.T.μ t * b < 0) := by
-      constructor <;> intro h t
-      · exact (P.mem_negCutFinset_iff hbneg).mp
-          (hfin_eq.symm ▸ (P.mem_negCutFinset_iff haneg).mpr (h t))
-      · exact (P.mem_negCutFinset_iff haneg).mp
-          (hfin_eq ▸ (P.mem_negCutFinset_iff hbneg).mpr (h t))
+    -- Step 2: `a` and `b` must lie on opposite sides of the saddle, giving opposite signs of `Im`.
     have hgamma_eq : P.ergodicGrowthRateOff (a : ℂ) = P.ergodicGrowthRateOff (b : ℂ) := by
       have := congrArg Complex.re hcut_eq
       rwa [P.ergodicCylinderOnCut_re, P.ergodicCylinderOnCut_re] at this
@@ -2233,50 +2260,17 @@ theorem injOn_ergodicCylinder : Set.InjOn P.ergodicCylinder (regressivePlane P.T
         rw [(P.hasDerivAt_ergodicGrowthRateOff_real (hIcc_reg x (Ioo_subset_Icc_self hx))).deriv]
         exact lt_of_lt_of_le (hanti (left_mem_Icc.mpr hab.le) (Ioo_subset_Icc_self hx) hx.1) hga
       exact (hanti_γ (left_mem_Icc.mpr hab.le) (right_mem_Icc.mpr hab.le) hab).ne' hgamma_eq
-    -- Case split on `isLeftmost` and `contDensity = 0`.
+    -- Since `γ'(a) > 0` and `γ'(b) < 0`, `a` gets `-i ω` and `b` gets `+i ω`.
     have hω_eq : P.ergodicFreqOff (a : ℂ) = P.ergodicFreqOff (b : ℂ) := by
       rw [P.ergodicFreqOff_real_eq ha, P.ergodicFreqOff_real_eq hb, hcard_eq]
+    have hga_pos : 0 < P.gammaDeriv a := by
+      by_contra hle; exact hcontra_neg (not_lt.mp hle)
+    have hgb_not_pos : ¬(0 < P.gammaDeriv b) := fun hpos ↦ hcontra_pos hpos.le
     unfold ergodicCylinderOnCut at him_eq
-    by_cases hleft : ∀ t : P.rsIco, 1 + P.T.μ t * a < 0
-    · have hleftb : ∀ t : P.rsIco, 1 + P.T.μ t * b < 0 := hleft_iff.mp hleft
-      by_cases hp0 : P.contDensity = 0
-      · -- On `I₀` with `p₀ = 0`, `γ'(a) < 0` directly!
-        have hga_neg : P.gammaDeriv a < 0 := by
-          rw [P.gammaDeriv_eq_tsum (hIcc_reg a (left_mem_Icc.mpr hab.le)), hp0, zero_add]
-          refine mul_neg_of_pos_of_neg (inv_pos.mpr P.hL) ?_
-          obtain ⟨t₀, ht₀T, ht₀Ico, ht₀mu⟩ := P.exists_mu_eq_muMax hsc
-          let u₀ : P.rsIco := ⟨t₀, ht₀T, ht₀Ico, ht₀mu.symm ▸ hmax⟩
-          have hsumm : Summable (fun t : P.rsIco ↦ P.T.μ t / (1 + P.T.μ t * a)) := by
-            have hint := (P.isRdContinuous_inv_one_add_mu_mul_real a).integrableOn_Ico
-              P.zero_mem P.L_mem
-            exact (P.summable_mu_smul_of_integrableOn (g := fun h ↦ (1 + h * a)⁻¹) hint).congr
-              fun t ↦ by rw [smul_eq_mul, div_eq_mul_inv]
-          have hle : ∑' t : P.rsIco, P.T.μ t / (1 + P.T.μ t * a) ≤
-              P.T.μ u₀ / (1 + P.T.μ u₀ * a) := by
-            have hneg := hsumm.neg.le_tsum u₀ fun t _ ↦
-              neg_nonneg.mpr (div_nonpos_of_nonneg_of_nonpos t.2.2.2.le (hleft t).le)
-            rw [tsum_neg] at hneg
-            linarith
-          exact lt_of_le_of_lt hle (div_neg_of_pos_of_neg u₀.2.2.2 (hleft u₀))
-        exact hcontra_neg hga_neg.le
-      · by_cases hga : 0 ≤ P.gammaDeriv a
-        · by_cases hgb : 0 ≤ P.gammaDeriv b
-          · exact hcontra_pos hgb
-          · simp only [eq_true hleft, eq_true hleftb, hp0, false_or, eq_true hga, eq_false hgb,
-              ↓reduceIte, Complex.add_im, Complex.sub_im, Complex.ofReal_im, Complex.mul_im,
-              Complex.I_re, Complex.I_im, Complex.ofReal_re, zero_mul, one_mul, zero_add,
-              zero_sub] at him_eq
-            linarith
-        · exact hcontra_neg (not_le.mp hga).le
-    · have hnotb : ¬∀ t : P.rsIco, 1 + P.T.μ t * b < 0 := mt hleft_iff.mpr hleft
-      by_cases hga : 0 ≤ P.gammaDeriv a
-      · by_cases hgb : 0 ≤ P.gammaDeriv b
-        · exact hcontra_pos hgb
-        · simp only [eq_false hleft, eq_false hnotb, eq_true hga, eq_false hgb, ↓reduceIte,
-            Complex.add_im, Complex.sub_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re,
-            Complex.I_im, Complex.ofReal_re, zero_mul, one_mul, zero_add, zero_sub] at him_eq
-          linarith
-      · exact hcontra_neg (not_le.mp hga).le
+    simp only [eq_true hga_pos, eq_false hgb_not_pos, ↓reduceIte, Complex.add_im, Complex.sub_im,
+      Complex.ofReal_im, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, zero_mul,
+      one_mul, zero_add, zero_sub] at him_eq
+    linarith
 
 /-! ### Theorem 3.7: Level sets `Γ₀`, `Γ₋`, `Γ₊`, stability region, and real-ray surjectivity -/
 
@@ -2939,7 +2933,9 @@ theorem discretePeriodic_ergodicFreq_bounds (μs : List ℝ) (hpos : ∀ m ∈ �
     rw [P.ergodicCylinder_eq_of_mem_branchCut hB]
     unfold ergodicCylinderOnCut
     by_cases hleft : ∀ t : P.rsIco, 1 + P.T.μ t * z.re < 0
-    · simp only [eq_true hleft, hp0, true_or, ↓reduceIte, Complex.add_im, Complex.ofReal_im,
+    · have hgd_not_pos : ¬(0 < P.gammaDeriv z.re) :=
+        not_lt.mpr (P.gammaDeriv_neg_of_leftmost_contDensity_zero hx hp0 hleft).le
+      simp only [eq_false hgd_not_pos, ↓reduceIte, Complex.add_im, Complex.ofReal_im,
         Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, zero_mul, one_mul,
         zero_add]
       exact ⟨lt_trans (neg_lt_zero.mpr (by positivity [Real.pi_pos, P.hL]))
@@ -2985,9 +2981,6 @@ theorem discretePeriodic_ergodicFreq_bounds (μs : List ℝ) (hpos : ∀ m ∈ �
           simpa [Finset.sum_const, nsmul_eq_mul] using h1
         rw [div_eq_inv_mul]
         exact mul_lt_mul_of_pos_left hlt_sum (inv_pos.mpr P.hL)
-      have hnot : ¬∀ t : P.rsIco, 1 + P.T.μ t * z.re < 0 := by
-        intro hall; linarith [hall t]
-      simp only [hnot, ↓reduceIte]
       split_ifs
       · simp only [Complex.sub_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re, Complex.I_im,
           Complex.ofReal_re, zero_mul, one_mul, zero_add, zero_sub]

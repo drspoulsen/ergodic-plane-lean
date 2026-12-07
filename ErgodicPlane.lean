@@ -10,3 +10,4 @@ public import ErgodicPlane.Periodic
 public import ErgodicPlane.ErgodicCylinder
 public import ErgodicPlane.BranchCut
 public import ErgodicPlane.BoxPlus
+public import ErgodicPlane.Examples
